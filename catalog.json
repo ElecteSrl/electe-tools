@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-01",
-  "source": "electe-migration@eb6175a",
+  "source": "electe-migration@aeb384c",
   "origin": "https://tools.electe.net",
   "tools": [
     {
@@ -3426,6 +3426,69 @@
         "ro": "https://tools.electe.net/ro/generator-de-grafice",
         "ko": "https://tools.electe.net/ko/%EC%B0%A8%ED%8A%B8-%EC%83%9D%EC%84%B1%EA%B8%B0",
         "ja": "https://tools.electe.net/ja/%E3%82%B0%E3%83%A9%E3%83%95%E4%BD%9C%E6%88%90%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "iban-checker",
+      "category": "banking",
+      "kind": "validator",
+      "name": {
+        "en": "IBAN checker",
+        "it": "Verifica IBAN"
+      },
+      "summary": {
+        "en": "Check an IBAN, see why it fails, and which bank it belongs to.",
+        "it": "Controlla un IBAN, scopri perché non è valido e a quale banca appartiene."
+      },
+      "formula": {
+        "en": "Move the first four characters to the end · letters become numbers (A = 10 … Z = 35) · the whole number mod 97 must equal 1 (ISO 7064 MOD 97-10)",
+        "it": "Sposta i primi quattro caratteri in fondo · le lettere diventano numeri (A = 10 … Z = 35) · il numero intero diviso per 97 deve dare resto 1 (ISO 7064 MOD 97-10)"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "iban",
+          "kind": "integer",
+          "optional": true,
+          "label": "IBAN"
+        },
+        {
+          "key": "bic",
+          "kind": "integer",
+          "optional": true,
+          "label": "BIC (SWIFT code)"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "status",
+          "format": "integer",
+          "primary": true,
+          "label": "Result"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/iban-checker",
+        "it": "https://tools.electe.net/it/verifica-iban",
+        "fr": "https://tools.electe.net/fr/verificateur-d-iban",
+        "de": "https://tools.electe.net/de/iban-prufung",
+        "es": "https://tools.electe.net/es/comprobador-de-iban",
+        "pt": "https://tools.electe.net/pt/verificador-de-iban",
+        "zh": "https://tools.electe.net/zh/iban-%E6%A0%A1%E9%AA%8C%E5%B7%A5%E5%85%B7",
+        "tc": "https://tools.electe.net/tc/iban-%E6%AA%A2%E6%9F%A5%E5%B7%A5%E5%85%B7",
+        "tr": "https://tools.electe.net/tr/iban-kontrolu",
+        "ar": "https://tools.electe.net/ar/%D8%A3%D8%AF%D8%A7%D8%A9-%D8%A7%D9%84%D8%AA%D8%AD%D9%82%D9%82-%D9%85%D9%86-iban",
+        "uk": "https://tools.electe.net/uk/%D0%BF%D0%B5%D1%80%D0%B5%D0%B2%D1%96%D1%80%D0%BA%D0%B0-iban",
+        "vi": "https://tools.electe.net/vi/cong-cu-kiem-tra-iban",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%AA%E0%B8%AD%E0%B8%9A-iban",
+        "pl": "https://tools.electe.net/pl/weryfikator-iban",
+        "he": "https://tools.electe.net/he/%D7%91%D7%93%D7%99%D7%A7%D7%AA-iban",
+        "id": "https://tools.electe.net/id/pemeriksa-iban",
+        "nl": "https://tools.electe.net/nl/iban-checker",
+        "sv": "https://tools.electe.net/sv/iban-kontroll",
+        "ro": "https://tools.electe.net/ro/verificare-iban",
+        "ko": "https://tools.electe.net/ko/iban-%EA%B2%80%EC%A6%9D%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/iban%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF"
       }
     },
     {

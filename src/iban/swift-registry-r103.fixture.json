@@ -1,0 +1,447 @@
+{
+ "AD": {
+  "example": "AD1200012030200359100100",
+  "length": 24,
+  "structure": "F04F04A12"
+ },
+ "AE": {
+  "example": "AE070331234567890123456",
+  "length": 23,
+  "structure": "F03F16"
+ },
+ "AL": {
+  "example": "AL47212110090000000235698741",
+  "length": 28,
+  "structure": "F08A16"
+ },
+ "AT": {
+  "example": "AT611904300234573201",
+  "length": 20,
+  "structure": "F05F11"
+ },
+ "AZ": {
+  "example": "AZ21NABZ00000000137010001944",
+  "length": 28,
+  "structure": "U04A20"
+ },
+ "BA": {
+  "example": "BA391290079401028494",
+  "length": 20,
+  "structure": "F03F03F08F02"
+ },
+ "BE": {
+  "example": "BE68539007547034",
+  "length": 16,
+  "structure": "F03F07F02"
+ },
+ "BG": {
+  "example": "BG80BNBG96611020345678",
+  "length": 22,
+  "structure": "U04F04F02A08"
+ },
+ "BH": {
+  "example": "BH67BMAG00001299123456",
+  "length": 22,
+  "structure": "U04A14"
+ },
+ "BI": {
+  "example": "BI4210000100010000332045181",
+  "length": 27,
+  "structure": "F05F05F11F02"
+ },
+ "BR": {
+  "example": "BR6699999A03000010009795493C1",
+  "length": 29,
+  "structure": "A08F05F10A01A01"
+ },
+ "BY": {
+  "example": "BY13NBRB3600900000002Z00AB00",
+  "length": 28,
+  "structure": "A04F04A16"
+ },
+ "CH": {
+  "example": "CH9300762011623852957",
+  "length": 21,
+  "structure": "F05A12"
+ },
+ "CR": {
+  "example": "CR05015202001026284066",
+  "length": 22,
+  "structure": "F04F14"
+ },
+ "CY": {
+  "example": "CY17002001280000001200527600",
+  "length": 28,
+  "structure": "F03F05A16"
+ },
+ "CZ": {
+  "example": "CZ6508000000192000145399",
+  "length": 24,
+  "structure": "F04F16"
+ },
+ "DE": {
+  "example": "DE89370400440532013000",
+  "length": 22,
+  "structure": "F08F10"
+ },
+ "DJ": {
+  "example": "DJ2100010000000154000100186",
+  "length": 27,
+  "structure": "F05F05F11F02"
+ },
+ "DK": {
+  "example": "DK5000400440116243",
+  "length": 18,
+  "structure": "F04F09F01"
+ },
+ "DO": {
+  "example": "DO28BAGR00000001212453611324",
+  "length": 28,
+  "structure": "A04F20"
+ },
+ "EE": {
+  "example": "EE382200221020145685",
+  "length": 20,
+  "structure": "F02F14"
+ },
+ "EG": {
+  "example": "EG380019000500000000263180002",
+  "length": 29,
+  "structure": "F04F04F17"
+ },
+ "ES": {
+  "example": "ES9121000418450200051332",
+  "length": 24,
+  "structure": "F04F04F01F01F10"
+ },
+ "FI": {
+  "example": "FI2112345600000785",
+  "length": 18,
+  "structure": "F03F11"
+ },
+ "FK": {
+  "example": "FK88SC123456789012",
+  "length": 18,
+  "structure": "U02F12"
+ },
+ "FO": {
+  "example": "FO6264600001631634",
+  "length": 18,
+  "structure": "F04F09F01"
+ },
+ "FR": {
+  "example": "FR1420041010050500013M02606",
+  "length": 27,
+  "structure": "F05F05A11F02"
+ },
+ "GB": {
+  "example": "GB29NWBK60161331926819",
+  "length": 22,
+  "structure": "U04F06F08"
+ },
+ "GE": {
+  "example": "GE29NB0000000101904917",
+  "length": 22,
+  "structure": "U02F16"
+ },
+ "GI": {
+  "example": "GI75NWBK000000007099453",
+  "length": 23,
+  "structure": "U04A15"
+ },
+ "GL": {
+  "example": "GL8964710001000206",
+  "length": 18,
+  "structure": "F04F09F01"
+ },
+ "GR": {
+  "example": "GR1601101250000000012300695",
+  "length": 27,
+  "structure": "F03F04A16"
+ },
+ "GT": {
+  "example": "GT82TRAJ01020000001210029690",
+  "length": 28,
+  "structure": "A04A20"
+ },
+ "HN": {
+  "example": "HN88CABF00000000000250005469",
+  "length": 28,
+  "structure": "U04F20"
+ },
+ "HR": {
+  "example": "HR1210010051863000160",
+  "length": 21,
+  "structure": "F07F10"
+ },
+ "HU": {
+  "example": "HU42117730161111101800000000",
+  "length": 28,
+  "structure": "F03F04F01F15F01"
+ },
+ "IE": {
+  "example": "IE29AIBK93115212345678",
+  "length": 22,
+  "structure": "U04F06F08"
+ },
+ "IL": {
+  "example": "IL620108000000099999999",
+  "length": 23,
+  "structure": "F03F03F13"
+ },
+ "IQ": {
+  "example": "IQ98NBIQ850123456789012",
+  "length": 23,
+  "structure": "U04F03F12"
+ },
+ "IS": {
+  "example": "IS140159260076545510730339",
+  "length": 26,
+  "structure": "F04F02F06F10"
+ },
+ "IT": {
+  "example": "IT60X0542811101000000123456",
+  "length": 27,
+  "structure": "U01F05F05A12"
+ },
+ "JO": {
+  "example": "JO94CBJO0010000000000131000302",
+  "length": 30,
+  "structure": "U04F04A18"
+ },
+ "KW": {
+  "example": "KW81CBKU0000000000001234560101",
+  "length": 30,
+  "structure": "U04A22"
+ },
+ "KZ": {
+  "example": "KZ86125KZT5004100100",
+  "length": 20,
+  "structure": "F03A13"
+ },
+ "LB": {
+  "example": "LB62099900000001001901229114",
+  "length": 28,
+  "structure": "F04A20"
+ },
+ "LC": {
+  "example": "LC55HEMM000100010012001200023015",
+  "length": 32,
+  "structure": "U04A24"
+ },
+ "LI": {
+  "example": "LI21088100002324013AA",
+  "length": 21,
+  "structure": "F05A12"
+ },
+ "LT": {
+  "example": "LT121000011101001000",
+  "length": 20,
+  "structure": "F05F11"
+ },
+ "LU": {
+  "example": "LU280019400644750000",
+  "length": 20,
+  "structure": "F03A13"
+ },
+ "LV": {
+  "example": "LV80BANK0000435195001",
+  "length": 21,
+  "structure": "U04A13"
+ },
+ "LY": {
+  "example": "LY83002048000020100120361",
+  "length": 25,
+  "structure": "F03F03F15"
+ },
+ "MC": {
+  "example": "MC5811222000010123456789030",
+  "length": 27,
+  "structure": "F05F05A11F02"
+ },
+ "MD": {
+  "example": "MD24AG000225100013104168",
+  "length": 24,
+  "structure": "A02A18"
+ },
+ "ME": {
+  "example": "ME25505000012345678951",
+  "length": 22,
+  "structure": "F03F13F02"
+ },
+ "MK": {
+  "example": "MK07250120000058984",
+  "length": 19,
+  "structure": "F03A10F02"
+ },
+ "MN": {
+  "example": "MN121234123456789123",
+  "length": 20,
+  "structure": "F04F12"
+ },
+ "MR": {
+  "example": "MR1300020001010000123456753",
+  "length": 27,
+  "structure": "F05F05F11F02"
+ },
+ "MT": {
+  "example": "MT84MALT011000012345MTLCAST001S",
+  "length": 31,
+  "structure": "U04F05A18"
+ },
+ "MU": {
+  "example": "MU17BOMM0101101030300200000MUR",
+  "length": 30,
+  "structure": "U04F02F02F12F03U03"
+ },
+ "NI": {
+  "example": "NI45BAPR00000013000003558124",
+  "length": 28,
+  "structure": "U04F20"
+ },
+ "NL": {
+  "example": "NL91ABNA0417164300",
+  "length": 18,
+  "structure": "U04F10"
+ },
+ "NO": {
+  "example": "NO9386011117947",
+  "length": 15,
+  "structure": "F04F06F01"
+ },
+ "OM": {
+  "example": "OM810180000001299123456",
+  "length": 23,
+  "structure": "F03A16"
+ },
+ "PK": {
+  "example": "PK36SCBL0000001123456702",
+  "length": 24,
+  "structure": "U04A16"
+ },
+ "PL": {
+  "example": "PL61109010140000071219812874",
+  "length": 28,
+  "structure": "F08F16"
+ },
+ "PS": {
+  "example": "PS92PALS000000000400123456702",
+  "length": 29,
+  "structure": "U04A21"
+ },
+ "PT": {
+  "example": "PT50000201231234567890154",
+  "length": 25,
+  "structure": "F04F04F11F02"
+ },
+ "QA": {
+  "example": "QA58DOHB00001234567890ABCDEFG",
+  "length": 29,
+  "structure": "U04A21"
+ },
+ "RO": {
+  "example": "RO49AAAA1B31007593840000",
+  "length": 24,
+  "structure": "U04A16"
+ },
+ "RS": {
+  "example": "RS35260005601001611379",
+  "length": 22,
+  "structure": "F03F13F02"
+ },
+ "RU": {
+  "example": "RU0304452522540817810538091310419",
+  "length": 33,
+  "structure": "F09F05A15"
+ },
+ "SA": {
+  "example": "SA0380000000608010167519",
+  "length": 24,
+  "structure": "F02A18"
+ },
+ "SC": {
+  "example": "SC18SSCB11010000000000001497USD",
+  "length": 31,
+  "structure": "U04F02F02F16U03"
+ },
+ "SD": {
+  "example": "SD2129010501234001",
+  "length": 18,
+  "structure": "F02F12"
+ },
+ "SE": {
+  "example": "SE4550000000058398257466",
+  "length": 24,
+  "structure": "F03F16F01"
+ },
+ "SI": {
+  "example": "SI56263300012039086",
+  "length": 19,
+  "structure": "F05F08F02"
+ },
+ "SK": {
+  "example": "SK3112000000198742637541",
+  "length": 24,
+  "structure": "F04F06F10"
+ },
+ "SM": {
+  "example": "SM86U0322509800000000270100",
+  "length": 27,
+  "structure": "U01F05F05A12"
+ },
+ "SO": {
+  "example": "SO211000001001000100141",
+  "length": 23,
+  "structure": "F04F03F12"
+ },
+ "ST": {
+  "example": "ST23000100010051845310146",
+  "length": 25,
+  "structure": "F04F04F11F02"
+ },
+ "SV": {
+  "example": "SV62CENR00000000000000700025",
+  "length": 28,
+  "structure": "U04F20"
+ },
+ "TL": {
+  "example": "TL380080012345678910157",
+  "length": 23,
+  "structure": "F03F14F02"
+ },
+ "TN": {
+  "example": "TN5910006035183598478831",
+  "length": 24,
+  "structure": "F02F03F13F02"
+ },
+ "TR": {
+  "example": "TR330006100519786457841326",
+  "length": 26,
+  "structure": "F05F01A16"
+ },
+ "UA": {
+  "example": "UA213223130000026007233566001",
+  "length": 29,
+  "structure": "F06A19"
+ },
+ "VA": {
+  "example": "VA59001123000012345678",
+  "length": 22,
+  "structure": "F03F15"
+ },
+ "VG": {
+  "example": "VG96VPVG0000012345678901",
+  "length": 24,
+  "structure": "U04F16"
+ },
+ "XK": {
+  "example": "XK051212012345678906",
+  "length": 20,
+  "structure": "F04F10F02"
+ },
+ "YE": {
+  "example": "YE15CBYE0001018861234567891234",
+  "length": 30,
+  "structure": "U04F04A18"
+ }
+}

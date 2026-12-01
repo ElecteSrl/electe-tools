@@ -68,7 +68,7 @@ export interface ToolDef {
   /** Per-locale slug. `en` is required; any locale may add its own. */
   slugs: Record<string, string>
   /** Grouping on the index page. */
-  category: 'finance' | 'inventory' | 'sales' | 'marketing' | 'operations' | 'data'
+  category: 'finance' | 'inventory' | 'sales' | 'marketing' | 'operations' | 'data' | 'banking'
   /**
    * Takes a pasted number series in addition to (or instead of) fields.
    *
@@ -88,7 +88,7 @@ export interface ToolDef {
    * registry is what owns slugs, categories and copy keys; only the body
    * of the page differs.
    */
-  custom?: 'histogram' | 'csv-merge' | 'data-viz' | 'llm'
+  custom?: 'histogram' | 'csv-merge' | 'data-viz' | 'llm' | 'iban'
   /**
    * Message keys a custom component asks for that nothing else can
    * derive — button labels, hints, error strings.
@@ -1467,6 +1467,39 @@ const AUTHORED_TOOLS: ToolDef[] = [
     outputs: [{ key: 'rows', format: 'integer', primary: true }],
     faqs: 3,
   },
+  /* ───────────────────────── banking ───────────────────────── */
+  {
+    // The first validator on the property, not a calculator (plan:
+    // docs/iban-tool-plan-2026-11-30.md). Its logic is lib/tools/iban/:
+    // the reason a check fails, the national check digits written from
+    // each scheme's definition, the labelled breakdown, and the bank name
+    // from each country's official directory, served from our own origin.
+    // The two "inputs" exist for the copy keys only; the component owns
+    // its text fields.
+    id: 'iban-checker',
+    slugs: { en: 'iban-checker', it: 'verifica-iban' },
+    category: 'banking',
+    custom: 'iban',
+    extraKeys: [
+      'ibanHint', 'notProof', 'valid', 'invalid',
+      'reasons.chars', 'reasons.unknownCountry', 'reasons.length',
+      'reasons.format.digit', 'reasons.format.letter', 'reasons.format.alphanumeric',
+      'reasons.checksum', 'reasons.national',
+      'schemes.cin', 'schemes.mod97', 'schemes.dc', 'schemes.luhn', 'schemes.rib', 'schemes.nib',
+      'country', 'bank', 'bankLoading', 'bankMissing', 'bankUnavailable', 'bankUnpublished', 'bankSource',
+      'printFormat', 'electronicFormat', 'nationalOk', 'breakdown',
+      'roles.countryCode', 'roles.ibanCheck', 'roles.bank', 'roles.branch', 'roles.account',
+      'roles.nationalCheck', 'roles.accountType', 'roles.currency', 'roles.other',
+      'bicValid', 'bicBranch', 'bicHeadOffice', 'bicTest',
+      'bicReasons.length', 'bicReasons.format', 'bicReasons.country',
+    ],
+    inputs: [
+      { key: 'iban', kind: 'integer', optional: true, placeholder: 1 },
+      { key: 'bic', kind: 'integer', optional: true, placeholder: 1 },
+    ],
+    outputs: [{ key: 'status', format: 'integer', primary: true }],
+    faqs: 5,
+  },
   /* ── model-backed (custom: 'llm') ───────────────────────────────
    *
    * The nine that genuinely need a model. Their fields, prompts and
@@ -1690,4 +1723,4 @@ export function toolById(id: string): ToolDef | undefined {
   return TOOLS.find((t) => t.id === id)
 }
 
-export const CATEGORIES = ['finance', 'inventory', 'sales', 'marketing', 'operations', 'data'] as const
+export const CATEGORIES = ['finance', 'inventory', 'sales', 'marketing', 'operations', 'banking', 'data'] as const
