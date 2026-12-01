@@ -2,9 +2,10 @@ name: Tests
 
 on:
   push:
+    branches: [main]
   pull_request:
-    # Checks run once, when the PR becomes ready: opened ready (Dependabot) or marked ready for review. Not on every push.
-    types: [opened, ready_for_review]
+    # Checks run once, when the PR becomes ready: opened ready (Dependabot), marked ready for review, or reopened. Not on every push.
+    types: [opened, reopened, ready_for_review]
 
 jobs:
   test:
