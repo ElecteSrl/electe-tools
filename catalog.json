@@ -1,6 +1,6 @@
 {
-  "generated": "2026-11-11",
-  "source": "electe-migration@05e7528",
+  "generated": "2026-12-01",
+  "source": "electe-migration@eb6175a",
   "origin": "https://tools.electe.net",
   "tools": [
     {
@@ -2062,7 +2062,7 @@
         "en": "Population variance = Σ(x − mean)² ÷ n    ·    Sample variance = Σ(x − mean)² ÷ (n − 1)",
         "it": "Varianza di popolazione = Σ(x − media)² ÷ n    ·    Varianza campionaria = Σ(x − media)² ÷ (n − 1)"
       },
-      "series": false,
+      "series": true,
       "inputs": [],
       "outputs": [
         {
@@ -2340,6 +2340,816 @@
         "ro": "https://tools.electe.net/ro/calculator-de-inchiriere-a-unei-afaceri",
         "ko": "https://tools.electe.net/ko/%EC%82%AC%EC%97%85%EC%B2%B4-%EC%9E%84%EB%8C%80-%EA%B3%84%EC%82%B0%EA%B8%B0",
         "ja": "https://tools.electe.net/ja/%E4%BA%8B%E6%A5%AD%E8%B3%83%E8%B2%B8%E5%80%9F%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "vat",
+      "category": "finance",
+      "kind": "calculator",
+      "name": {
+        "en": "VAT calculator",
+        "it": "Calcolatore IVA"
+      },
+      "summary": {
+        "en": "Add VAT to a net price and see the tax and the gross total.",
+        "it": "Aggiungi l'IVA a un prezzo netto e vedi imposta e totale lordo."
+      },
+      "formula": {
+        "en": "VAT = net × rate · gross = net + VAT",
+        "it": "IVA = imponibile × aliquota · lordo = imponibile + IVA"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "net",
+          "kind": "number",
+          "optional": false,
+          "label": "Net amount (before VAT)"
+        },
+        {
+          "key": "rate",
+          "kind": "percent",
+          "optional": false,
+          "label": "VAT rate"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "gross",
+          "format": "currency",
+          "primary": true,
+          "label": "Gross amount (with VAT)"
+        },
+        {
+          "key": "vat",
+          "format": "currency",
+          "primary": false,
+          "label": "VAT"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/vat-calculator",
+        "it": "https://tools.electe.net/it/calcolo-iva",
+        "fr": "https://tools.electe.net/fr/calculateur-de-tva",
+        "de": "https://tools.electe.net/de/mwst-rechner",
+        "es": "https://tools.electe.net/es/calculadora-de-iva",
+        "pt": "https://tools.electe.net/pt/calculadora-de-iva",
+        "zh": "https://tools.electe.net/zh/%E5%A2%9E%E5%80%BC%E7%A8%8E%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/%E5%A2%9E%E5%80%BC%E7%A8%85%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/kdv-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%B6%D8%B1%D9%8A%D8%A8%D8%A9-%D8%A7%D9%84%D9%82%D9%8A%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%B6%D8%A7%D9%81%D8%A9",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D0%BF%D0%B4%D0%B2",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-thue-gtgt",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B5%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B8%84%E0%B9%88%E0%B8%B2%E0%B9%80%E0%B8%9E%E0%B8%B4%E0%B9%88%E0%B8%A1",
+        "pl": "https://tools.electe.net/pl/kalkulator-vat",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%9E%D7%A2-%D7%9E",
+        "id": "https://tools.electe.net/id/kalkulator-ppn",
+        "nl": "https://tools.electe.net/nl/btw-calculator",
+        "sv": "https://tools.electe.net/sv/momskalkylator",
+        "ro": "https://tools.electe.net/ro/calculator-tva",
+        "ko": "https://tools.electe.net/ko/%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/vat%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "vat-removal",
+      "category": "finance",
+      "kind": "calculator",
+      "name": {
+        "en": "VAT removal calculator",
+        "it": "Calcolatore scorporo IVA"
+      },
+      "summary": {
+        "en": "Take the VAT out of a price that already includes it.",
+        "it": "Togli l'IVA da un prezzo che la contiene già."
+      },
+      "formula": {
+        "en": "Net = gross ÷ (1 + rate) · VAT = gross − net",
+        "it": "Imponibile = lordo ÷ (1 + aliquota) · IVA = lordo − imponibile"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "gross",
+          "kind": "number",
+          "optional": false,
+          "label": "Gross amount (with VAT)"
+        },
+        {
+          "key": "rate",
+          "kind": "percent",
+          "optional": false,
+          "label": "VAT rate"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "net",
+          "format": "currency",
+          "primary": true,
+          "label": "Net amount (before VAT)"
+        },
+        {
+          "key": "vat",
+          "format": "currency",
+          "primary": false,
+          "label": "VAT included"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/remove-vat-calculator",
+        "it": "https://tools.electe.net/it/scorporo-iva",
+        "fr": "https://tools.electe.net/fr/calculateur-de-tva-inversee",
+        "de": "https://tools.electe.net/de/rechner-zum-herausrechnen-der-mwst",
+        "es": "https://tools.electe.net/es/calculadora-para-quitar-el-iva",
+        "pt": "https://tools.electe.net/pt/calculadora-de-remocao-de-iva",
+        "zh": "https://tools.electe.net/zh/%E5%A2%9E%E5%80%BC%E7%A8%8E%E5%89%94%E9%99%A4%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/%E5%A2%9E%E5%80%BC%E7%A8%85%E5%8F%8D%E6%8E%A8%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/kdv-ayirma-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A7%D8%B3%D8%AA%D8%A8%D8%B9%D8%A7%D8%AF-%D8%B6%D8%B1%D9%8A%D8%A8%D8%A9-%D8%A7%D9%84%D9%82%D9%8A%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%B6%D8%A7%D9%81%D8%A9",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D0%B2%D0%B8%D0%B4%D1%96%D0%BB%D0%B5%D0%BD%D0%BD%D1%8F-%D0%BF%D0%B4%D0%B2",
+        "vi": "https://tools.electe.net/vi/cong-cu-tach-thue-gtgt",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%96%E0%B8%AD%E0%B8%94%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B5%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B8%84%E0%B9%88%E0%B8%B2%E0%B9%80%E0%B8%9E%E0%B8%B4%E0%B9%88%E0%B8%A1",
+        "pl": "https://tools.electe.net/pl/kalkulator-wyodrebniania-vat",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%94%D7%A4%D7%A8%D7%93%D7%AA-%D7%9E%D7%A2-%D7%9E",
+        "id": "https://tools.electe.net/id/kalkulator-pengurangan-ppn",
+        "nl": "https://tools.electe.net/nl/btw-verwijderingscalculator",
+        "sv": "https://tools.electe.net/sv/kalkylator-for-att-ta-bort-moms",
+        "ro": "https://tools.electe.net/ro/calculator-de-scoatere-a-tva",
+        "ko": "https://tools.electe.net/ko/%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8-%EC%97%AD%EC%82%B0-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/vat%E9%99%A4%E5%8E%BB%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "loan-payment",
+      "category": "finance",
+      "kind": "calculator",
+      "name": {
+        "en": "Loan calculator",
+        "it": "Calcolatore rata finanziamento"
+      },
+      "summary": {
+        "en": "The monthly instalment on a loan, and what it costs you in interest.",
+        "it": "La rata mensile di un prestito e quanto ti costa in interessi."
+      },
+      "formula": {
+        "en": "Payment = P × r ÷ (1 − (1 + r)^−n), with r = annual rate ÷ 12 and n = years × 12",
+        "it": "Rata = C × r ÷ (1 − (1 + r)^−n), con r = tasso annuo ÷ 12 e n = anni × 12"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "principal",
+          "kind": "number",
+          "optional": false,
+          "label": "Amount borrowed"
+        },
+        {
+          "key": "rate",
+          "kind": "percent",
+          "optional": false,
+          "label": "Annual interest rate (nominal)"
+        },
+        {
+          "key": "years",
+          "kind": "integer",
+          "optional": false,
+          "label": "Term (years)"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "monthlyPayment",
+          "format": "currency",
+          "primary": true,
+          "label": "Monthly payment"
+        },
+        {
+          "key": "totalInterest",
+          "format": "currency",
+          "primary": false,
+          "label": "Total interest"
+        },
+        {
+          "key": "totalPaid",
+          "format": "currency",
+          "primary": false,
+          "label": "Total repaid"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/loan-calculator",
+        "it": "https://tools.electe.net/it/calcolo-rata-finanziamento",
+        "fr": "https://tools.electe.net/fr/calculateur-de-pret",
+        "de": "https://tools.electe.net/de/kreditrechner",
+        "es": "https://tools.electe.net/es/calculadora-de-prestamos",
+        "pt": "https://tools.electe.net/pt/calculadora-de-emprestimo",
+        "zh": "https://tools.electe.net/zh/%E8%B4%B7%E6%AC%BE%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/%E8%B2%B8%E6%AC%BE%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/kredi-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A7%D9%84%D9%82%D8%B1%D8%B6",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D0%BA%D1%80%D0%B5%D0%B4%D0%B8%D1%82%D1%83",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-khoan-vay",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%AA%E0%B8%B4%E0%B8%99%E0%B9%80%E0%B8%8A%E0%B8%B7%E0%B9%88%E0%B8%AD",
+        "pl": "https://tools.electe.net/pl/kalkulator-kredytu",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%94%D7%9C%D7%95%D7%95%D7%90%D7%94",
+        "id": "https://tools.electe.net/id/kalkulator-pinjaman",
+        "nl": "https://tools.electe.net/nl/leningcalculator",
+        "sv": "https://tools.electe.net/sv/lanekalkylator",
+        "ro": "https://tools.electe.net/ro/calculator-de-imprumut",
+        "ko": "https://tools.electe.net/ko/%EB%8C%80%EC%B6%9C-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/%E3%83%AD%E3%83%BC%E3%83%B3%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "burn-rate",
+      "category": "finance",
+      "kind": "calculator",
+      "name": {
+        "en": "Burn rate and runway calculator",
+        "it": "Calcolatore burn rate e runway"
+      },
+      "summary": {
+        "en": "How fast you are spending cash, and how many months it lasts.",
+        "it": "Quanto velocemente consumi cassa e per quanti mesi ti basta."
+      },
+      "formula": {
+        "en": "Net burn = monthly costs − monthly revenue · Runway (months) = cash ÷ net burn",
+        "it": "Burn netto = costi mensili − ricavi mensili · Runway (mesi) = cassa ÷ burn netto"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "cash",
+          "kind": "number",
+          "optional": false,
+          "label": "Cash in the bank"
+        },
+        {
+          "key": "monthlyCosts",
+          "kind": "number",
+          "optional": false,
+          "label": "Monthly costs"
+        },
+        {
+          "key": "monthlyRevenue",
+          "kind": "number",
+          "optional": false,
+          "label": "Monthly revenue"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "runwayMonths",
+          "format": "number",
+          "primary": true,
+          "label": "Runway (months)"
+        },
+        {
+          "key": "netBurn",
+          "format": "currency",
+          "primary": false,
+          "label": "Net monthly burn"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/burn-rate-runway-calculator",
+        "it": "https://tools.electe.net/it/calcolo-burn-rate-runway",
+        "fr": "https://tools.electe.net/fr/calculateur-de-burn-rate-et-de-runway",
+        "de": "https://tools.electe.net/de/burn-rate-und-runway-rechner",
+        "es": "https://tools.electe.net/es/calculadora-de-burn-rate-y-runway",
+        "pt": "https://tools.electe.net/pt/calculadora-de-burn-rate-e-runway",
+        "zh": "https://tools.electe.net/zh/burn-rate-%E4%B8%8E-runway-%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/burn-rate-%E8%88%87-runway-%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/burn-rate-ve-runway-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D9%85%D8%B9%D8%AF%D9%84-%D8%A7%D9%84%D8%AD%D8%B1%D9%82-%D8%A7%D9%84%D9%86%D9%82%D8%AF%D9%8A-%D9%88%D9%85%D8%AF%D8%A9-%D9%83%D9%81%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%AF",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-burn-rate-%D1%96-runway",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-burn-rate-va-runway",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93-burn-rate-%E0%B9%81%E0%B8%A5%E0%B8%B0-runway",
+        "pl": "https://tools.electe.net/pl/kalkulator-burn-rate-i-runway",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-burn-rate-%D7%95-runway",
+        "id": "https://tools.electe.net/id/kalkulator-burn-rate-dan-runway",
+        "nl": "https://tools.electe.net/nl/burn-rate-en-runwaycalculator",
+        "sv": "https://tools.electe.net/sv/kalkylator-for-burn-rate-och-runway",
+        "ro": "https://tools.electe.net/ro/calculator-de-burn-rate-si-runway",
+        "ko": "https://tools.electe.net/ko/%EB%B2%88%EB%A0%88%EC%9D%B4%ED%8A%B8-%EB%B0%8F-%EB%9F%B0%EC%9B%A8%EC%9D%B4-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/%E3%83%90%E3%83%BC%E3%83%B3%E3%83%AC%E3%83%BC%E3%83%88-%E3%83%A9%E3%83%B3%E3%82%A6%E3%82%A7%E3%82%A4%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "cac-payback",
+      "category": "sales",
+      "kind": "calculator",
+      "name": {
+        "en": "CAC payback calculator",
+        "it": "Calcolatore CAC payback"
+      },
+      "summary": {
+        "en": "What a customer costs to acquire, and how long it takes to earn that back.",
+        "it": "Quanto costa acquisire un cliente e in quanto tempo lo recuperi."
+      },
+      "formula": {
+        "en": "CAC = spend ÷ new customers · Payback = CAC ÷ (monthly revenue per customer × gross margin) · LTV = monthly gross profit ÷ monthly churn",
+        "it": "CAC = spesa ÷ nuovi clienti · Payback = CAC ÷ (ricavo mensile per cliente × margine lordo) · LTV = margine lordo mensile ÷ churn mensile"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "marketingSpend",
+          "kind": "number",
+          "optional": false,
+          "label": "Sales and marketing spend"
+        },
+        {
+          "key": "newCustomers",
+          "kind": "integer",
+          "optional": false,
+          "label": "New customers acquired"
+        },
+        {
+          "key": "monthlyRevenuePerCustomer",
+          "kind": "number",
+          "optional": false,
+          "label": "Monthly revenue per customer"
+        },
+        {
+          "key": "grossMargin",
+          "kind": "percent",
+          "optional": false,
+          "label": "Gross margin"
+        },
+        {
+          "key": "monthlyChurn",
+          "kind": "percent",
+          "optional": true,
+          "label": "Monthly churn (optional)"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "paybackMonths",
+          "format": "number",
+          "primary": true,
+          "label": "Payback (months)"
+        },
+        {
+          "key": "cac",
+          "format": "currency",
+          "primary": false,
+          "label": "Customer acquisition cost"
+        },
+        {
+          "key": "ltv",
+          "format": "currency",
+          "primary": false,
+          "label": "Lifetime value"
+        },
+        {
+          "key": "ltvToCac",
+          "format": "number",
+          "primary": false,
+          "label": "LTV : CAC"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/cac-payback-calculator",
+        "it": "https://tools.electe.net/it/calcolo-cac-payback",
+        "fr": "https://tools.electe.net/fr/calculateur-de-cac-payback",
+        "de": "https://tools.electe.net/de/cac-payback-rechner",
+        "es": "https://tools.electe.net/es/calculadora-de-payback-del-cac",
+        "pt": "https://tools.electe.net/pt/calculadora-de-payback-do-cac",
+        "zh": "https://tools.electe.net/zh/cac-%E5%9B%9E%E6%94%B6%E6%9C%9F%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/cac-%E5%9B%9E%E6%94%B6%E6%9C%9F%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/cac-geri-odeme-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D9%81%D8%AA%D8%B1%D8%A9-%D8%A7%D8%B3%D8%AA%D8%B1%D8%AF%D8%A7%D8%AF-cac",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D0%BE%D0%BA%D1%83%D0%BF%D0%BD%D0%BE%D1%81%D1%82%D1%96-cac",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-thoi-gian-hoan-von-cac",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93-cac-payback",
+        "pl": "https://tools.electe.net/pl/kalkulator-okresu-zwrotu-cac",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-cac-payback",
+        "id": "https://tools.electe.net/id/kalkulator-payback-cac",
+        "nl": "https://tools.electe.net/nl/cac-paybackcalculator",
+        "sv": "https://tools.electe.net/sv/cac-payback-kalkylator",
+        "ro": "https://tools.electe.net/ro/calculator-de-payback-cac",
+        "ko": "https://tools.electe.net/ko/cac-%ED%9A%8C%EC%88%98-%EA%B8%B0%EA%B0%84-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/cac%E5%9B%9E%E5%8F%8E%E6%9C%9F%E9%96%93%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "depreciation",
+      "category": "finance",
+      "kind": "calculator",
+      "name": {
+        "en": "Depreciation calculator",
+        "it": "Calcolatore ammortamento"
+      },
+      "summary": {
+        "en": "Straight-line depreciation: the yearly charge and the book value today.",
+        "it": "Ammortamento a quote costanti: la quota annua e il valore contabile di oggi."
+      },
+      "formula": {
+        "en": "Annual charge = (cost − residual value) ÷ useful life · Book value = cost − annual charge × years elapsed",
+        "it": "Quota annua = (costo − valore residuo) ÷ vita utile · Valore contabile = costo − quota annua × anni trascorsi"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "cost",
+          "kind": "number",
+          "optional": false,
+          "label": "Purchase cost"
+        },
+        {
+          "key": "residual",
+          "kind": "number",
+          "optional": false,
+          "label": "Residual value"
+        },
+        {
+          "key": "usefulLife",
+          "kind": "number",
+          "optional": false,
+          "label": "Useful life (years)"
+        },
+        {
+          "key": "yearsElapsed",
+          "kind": "number",
+          "optional": false,
+          "label": "Years elapsed"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "annualCharge",
+          "format": "currency",
+          "primary": true,
+          "label": "Annual depreciation"
+        },
+        {
+          "key": "rate",
+          "format": "percent",
+          "primary": false,
+          "label": "Rate on cost"
+        },
+        {
+          "key": "accumulated",
+          "format": "currency",
+          "primary": false,
+          "label": "Accumulated depreciation"
+        },
+        {
+          "key": "bookValue",
+          "format": "currency",
+          "primary": false,
+          "label": "Book value"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/depreciation-calculator",
+        "it": "https://tools.electe.net/it/calcolo-ammortamento",
+        "fr": "https://tools.electe.net/fr/calculateur-d-amortissement",
+        "de": "https://tools.electe.net/de/abschreibungsrechner",
+        "es": "https://tools.electe.net/es/calculadora-de-amortizacion",
+        "pt": "https://tools.electe.net/pt/calculadora-de-depreciacao",
+        "zh": "https://tools.electe.net/zh/%E6%8A%98%E6%97%A7%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/%E6%8A%98%E8%88%8A%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/amortisman-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%A7%D9%84%D8%A5%D9%87%D9%84%D8%A7%D9%83",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D0%B0%D0%BC%D0%BE%D1%80%D1%82%D0%B8%D0%B7%D0%B0%D1%86%D1%96%D1%97",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-khau-hao",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%84%E0%B9%88%E0%B8%B2%E0%B9%80%E0%B8%AA%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%A1%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2",
+        "pl": "https://tools.electe.net/pl/kalkulator-amortyzacji",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%A4%D7%97%D7%AA",
+        "id": "https://tools.electe.net/id/kalkulator-penyusutan",
+        "nl": "https://tools.electe.net/nl/afschrijvingscalculator",
+        "sv": "https://tools.electe.net/sv/avskrivningskalkylator",
+        "ro": "https://tools.electe.net/ro/calculator-de-amortizare",
+        "ko": "https://tools.electe.net/ko/%EA%B0%90%EA%B0%80%EC%83%81%EA%B0%81-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/%E6%B8%9B%E4%BE%A1%E5%84%9F%E5%8D%B4%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "cagr",
+      "category": "finance",
+      "kind": "calculator",
+      "name": {
+        "en": "CAGR calculator",
+        "it": "Calcolatore CAGR"
+      },
+      "summary": {
+        "en": "The steady yearly growth rate between a starting and an ending value.",
+        "it": "Il tasso di crescita annuo costante tra un valore iniziale e uno finale."
+      },
+      "formula": {
+        "en": "CAGR = (end value ÷ start value)^(1 ÷ years) − 1",
+        "it": "CAGR = (valore finale ÷ valore iniziale)^(1 ÷ anni) − 1"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "startValue",
+          "kind": "number",
+          "optional": false,
+          "label": "Starting value"
+        },
+        {
+          "key": "endValue",
+          "kind": "number",
+          "optional": false,
+          "label": "Ending value"
+        },
+        {
+          "key": "years",
+          "kind": "number",
+          "optional": false,
+          "label": "Number of years"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "cagr",
+          "format": "percent",
+          "primary": true,
+          "label": "Compound annual growth rate"
+        },
+        {
+          "key": "totalGrowth",
+          "format": "percent",
+          "primary": false,
+          "label": "Total growth"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/cagr-calculator",
+        "it": "https://tools.electe.net/it/calcolo-cagr",
+        "fr": "https://tools.electe.net/fr/calculateur-de-cagr",
+        "de": "https://tools.electe.net/de/cagr-rechner",
+        "es": "https://tools.electe.net/es/calculadora-de-cagr",
+        "pt": "https://tools.electe.net/pt/calculadora-de-cagr",
+        "zh": "https://tools.electe.net/zh/cagr-%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/cagr-%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/cagr-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D9%85%D8%B9%D8%AF%D9%84-%D8%A7%D9%84%D9%86%D9%85%D9%88-%D8%A7%D9%84%D8%B3%D9%86%D9%88%D9%8A-%D8%A7%D9%84%D9%85%D8%B1%D9%83%D8%A8",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-cagr",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-cagr",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93-cagr",
+        "pl": "https://tools.electe.net/pl/kalkulator-cagr",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-cagr",
+        "id": "https://tools.electe.net/id/kalkulator-cagr",
+        "nl": "https://tools.electe.net/nl/cagr-calculator",
+        "sv": "https://tools.electe.net/sv/cagr-kalkylator",
+        "ro": "https://tools.electe.net/ro/calculator-cagr",
+        "ko": "https://tools.electe.net/ko/cagr-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/cagr%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "commission",
+      "category": "sales",
+      "kind": "calculator",
+      "name": {
+        "en": "Sales commission calculator",
+        "it": "Calcolatore provvigioni"
+      },
+      "summary": {
+        "en": "Commission on a sales figure at a flat rate, and total pay with base salary.",
+        "it": "La provvigione su un fatturato a percentuale fissa e la retribuzione totale con il fisso."
+      },
+      "formula": {
+        "en": "Commission = sales × rate · Total earnings = base salary + commission",
+        "it": "Provvigione = vendite × percentuale · Totale = fisso + provvigione"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "sales",
+          "kind": "number",
+          "optional": false,
+          "label": "Sales amount"
+        },
+        {
+          "key": "rate",
+          "kind": "percent",
+          "optional": false,
+          "label": "Commission rate"
+        },
+        {
+          "key": "baseSalary",
+          "kind": "number",
+          "optional": true,
+          "label": "Base salary (optional)"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "commission",
+          "format": "currency",
+          "primary": true,
+          "label": "Commission"
+        },
+        {
+          "key": "totalEarnings",
+          "format": "currency",
+          "primary": false,
+          "label": "Total earnings"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/sales-commission-calculator",
+        "it": "https://tools.electe.net/it/calcolo-provvigioni",
+        "fr": "https://tools.electe.net/fr/calculateur-de-commission-sur-les-ventes",
+        "de": "https://tools.electe.net/de/provisionsrechner",
+        "es": "https://tools.electe.net/es/calculadora-de-comisiones-de-ventas",
+        "pt": "https://tools.electe.net/pt/calculadora-de-comissoes-de-vendas",
+        "zh": "https://tools.electe.net/zh/%E9%94%80%E5%94%AE%E4%BD%A3%E9%87%91%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/%E9%8A%B7%E5%94%AE%E4%BD%A3%E9%87%91%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/satis-komisyonu-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%B9%D9%85%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D9%85%D8%A8%D9%8A%D8%B9%D8%A7%D8%AA",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D0%BA%D0%BE%D0%BC%D1%96%D1%81%D1%96%D1%97-%D0%B7-%D0%BF%D1%80%D0%BE%D0%B4%D0%B0%D0%B6%D1%96%D0%B2",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-hoa-hong-ban-hang",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%84%E0%B8%AD%E0%B8%A1%E0%B8%A1%E0%B8%B4%E0%B8%8A%E0%B8%8A%E0%B8%B1%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%82%E0%B8%B2%E0%B8%A2",
+        "pl": "https://tools.electe.net/pl/kalkulator-prowizji-od-sprzedazy",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%A2%D7%9E%D7%9C%D7%95%D7%AA-%D7%9E%D7%9B%D7%99%D7%A8%D7%95%D7%AA",
+        "id": "https://tools.electe.net/id/kalkulator-komisi-penjualan",
+        "nl": "https://tools.electe.net/nl/provisiecalculator",
+        "sv": "https://tools.electe.net/sv/kalkylator-for-saljprovision",
+        "ro": "https://tools.electe.net/ro/calculator-de-comision-de-vanzari",
+        "ko": "https://tools.electe.net/ko/%ED%8C%90%EB%A7%A4-%EC%88%98%EC%88%98%EB%A3%8C-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/%E8%B2%A9%E5%A3%B2%E6%89%8B%E6%95%B0%E6%96%99%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "freelance-rate",
+      "category": "operations",
+      "kind": "calculator",
+      "name": {
+        "en": "Freelance rate calculator",
+        "it": "Calcolatore tariffa oraria freelance"
+      },
+      "summary": {
+        "en": "The hourly rate you need to charge to take home what you want.",
+        "it": "La tariffa oraria da chiedere per portare a casa quanto vuoi."
+      },
+      "formula": {
+        "en": "Revenue needed = take-home ÷ (1 − tax rate) + business costs · Hourly rate = revenue ÷ (billable hours a week × working weeks)",
+        "it": "Ricavi necessari = reddito netto ÷ (1 − aliquota) + costi · Tariffa oraria = ricavi ÷ (ore fatturabili a settimana × settimane lavorative)"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "targetIncome",
+          "kind": "number",
+          "optional": false,
+          "label": "Take-home income you want (yearly)"
+        },
+        {
+          "key": "annualCosts",
+          "kind": "number",
+          "optional": false,
+          "label": "Business costs (yearly)"
+        },
+        {
+          "key": "taxRate",
+          "kind": "percent",
+          "optional": false,
+          "label": "Effective tax and contributions rate"
+        },
+        {
+          "key": "billableHours",
+          "kind": "number",
+          "optional": false,
+          "label": "Billable hours per week"
+        },
+        {
+          "key": "workingWeeks",
+          "kind": "number",
+          "optional": false,
+          "label": "Working weeks per year"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "hourlyRate",
+          "format": "currency",
+          "primary": true,
+          "label": "Hourly rate"
+        },
+        {
+          "key": "dayRate",
+          "format": "currency",
+          "primary": false,
+          "label": "Day rate (8 hours)"
+        },
+        {
+          "key": "revenueNeeded",
+          "format": "currency",
+          "primary": false,
+          "label": "Revenue needed (yearly)"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/freelance-rate-calculator",
+        "it": "https://tools.electe.net/it/calcolo-tariffa-oraria-freelance",
+        "fr": "https://tools.electe.net/fr/calculateur-de-tarif-horaire-freelance",
+        "de": "https://tools.electe.net/de/stundensatzrechner-fur-freelancer",
+        "es": "https://tools.electe.net/es/calculadora-de-tarifa-freelance",
+        "pt": "https://tools.electe.net/pt/calculadora-de-tarifa-de-freelancer",
+        "zh": "https://tools.electe.net/zh/%E8%87%AA%E7%94%B1%E8%81%8C%E4%B8%9A%E8%80%85%E8%B4%B9%E7%8E%87%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/%E8%87%AA%E7%94%B1%E5%B7%A5%E4%BD%9C%E8%80%85%E8%B2%BB%E7%8E%87%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/serbest-calisan-ucret-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%B3%D8%B9%D8%B1-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D8%B1",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B8-%D1%84%D1%80%D1%96%D0%BB%D0%B0%D0%BD%D1%81%D0%B5%D1%80%D0%B0",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-don-gia-cho-freelancer",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%AD%E0%B8%B1%E0%B8%95%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B9%88%E0%B8%B2%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9F%E0%B8%A3%E0%B8%B5%E0%B9%81%E0%B8%A5%E0%B8%99%E0%B8%8B%E0%B9%8C",
+        "pl": "https://tools.electe.net/pl/kalkulator-stawki-freelancera",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%AA%D7%A2%D7%A8%D7%99%D7%A3-%D7%9C%D7%A4%D7%A8%D7%99%D7%9C%D7%A0%D7%A1%D7%A8",
+        "id": "https://tools.electe.net/id/kalkulator-tarif-freelance",
+        "nl": "https://tools.electe.net/nl/tariefcalculator-voor-freelancers",
+        "sv": "https://tools.electe.net/sv/timarvodeskalkylator-for-frilansare",
+        "ro": "https://tools.electe.net/ro/calculator-de-tarif-pentru-freelanceri",
+        "ko": "https://tools.electe.net/ko/%ED%94%84%EB%A6%AC%EB%9E%9C%EC%84%9C-%EB%8B%A8%EA%B0%80-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/%E3%83%95%E3%83%AA%E3%83%BC%E3%83%A9%E3%83%B3%E3%82%B9%E5%8D%98%E4%BE%A1%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
+      }
+    },
+    {
+      "id": "payment-fee",
+      "category": "sales",
+      "kind": "calculator",
+      "name": {
+        "en": "Payment fee calculator",
+        "it": "Calcolatore commissioni di pagamento"
+      },
+      "summary": {
+        "en": "What a card or online payment fee takes, and what to charge to receive the full amount.",
+        "it": "Quanto trattiene una commissione su carta o pagamento online, e quanto chiedere per incassare l'intero importo."
+      },
+      "formula": {
+        "en": "Fee = amount × percentage + fixed fee · To receive the amount, charge (amount + fixed fee) ÷ (1 − percentage)",
+        "it": "Commissione = importo × percentuale + quota fissa · Per incassare l'importo, chiedi (importo + quota fissa) ÷ (1 − percentuale)"
+      },
+      "series": false,
+      "inputs": [
+        {
+          "key": "amount",
+          "kind": "number",
+          "optional": false,
+          "label": "Payment amount"
+        },
+        {
+          "key": "percentFee",
+          "kind": "percent",
+          "optional": false,
+          "label": "Percentage fee"
+        },
+        {
+          "key": "fixedFee",
+          "kind": "number",
+          "optional": false,
+          "label": "Fixed fee per payment"
+        }
+      ],
+      "outputs": [
+        {
+          "key": "netReceived",
+          "format": "currency",
+          "primary": true,
+          "label": "Amount you receive"
+        },
+        {
+          "key": "fee",
+          "format": "currency",
+          "primary": false,
+          "label": "Fee"
+        },
+        {
+          "key": "chargeToNet",
+          "format": "currency",
+          "primary": false,
+          "label": "Charge this to receive the full amount"
+        }
+      ],
+      "url": {
+        "en": "https://tools.electe.net/payment-fee-calculator",
+        "it": "https://tools.electe.net/it/calcolo-commissioni-pagamento",
+        "fr": "https://tools.electe.net/fr/calculateur-de-frais-de-paiement",
+        "de": "https://tools.electe.net/de/zahlungsgebuhrenrechner",
+        "es": "https://tools.electe.net/es/calculadora-de-comisiones-de-pago",
+        "pt": "https://tools.electe.net/pt/calculadora-de-taxas-de-pagamento",
+        "zh": "https://tools.electe.net/zh/%E6%94%AF%E4%BB%98%E6%89%8B%E7%BB%AD%E8%B4%B9%E8%AE%A1%E7%AE%97%E5%99%A8",
+        "tc": "https://tools.electe.net/tc/%E6%94%AF%E4%BB%98%E6%89%8B%E7%BA%8C%E8%B2%BB%E8%A8%88%E7%AE%97%E5%99%A8",
+        "tr": "https://tools.electe.net/tr/odeme-ucreti-hesaplayici",
+        "ar": "https://tools.electe.net/ar/%D8%AD%D8%A7%D8%B3%D8%A8%D8%A9-%D8%B1%D8%B3%D9%88%D9%85-%D8%A7%D9%84%D8%AF%D9%81%D8%B9",
+        "uk": "https://tools.electe.net/uk/%D0%BA%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80-%D0%BA%D0%BE%D0%BC%D1%96%D1%81%D1%96%D1%97-%D0%B7%D0%B0-%D0%BF%D0%BB%D0%B0%D1%82%D1%96%D0%B6",
+        "vi": "https://tools.electe.net/vi/cong-cu-tinh-phi-thanh-toan",
+        "th": "https://tools.electe.net/th/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%93%E0%B8%84%E0%B9%88%E0%B8%B2%E0%B8%98%E0%B8%A3%E0%B8%A3%E0%B8%A1%E0%B9%80%E0%B8%99%E0%B8%B5%E0%B8%A2%E0%B8%A1%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%8A%E0%B8%B3%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%87%E0%B8%B4%E0%B8%99",
+        "pl": "https://tools.electe.net/pl/kalkulator-oplat-za-platnosci",
+        "he": "https://tools.electe.net/he/%D7%9E%D7%97%D7%A9%D7%91%D7%95%D7%9F-%D7%A2%D7%9E%D7%9C%D7%AA-%D7%AA%D7%A9%D7%9C%D7%95%D7%9D",
+        "id": "https://tools.electe.net/id/kalkulator-biaya-pembayaran",
+        "nl": "https://tools.electe.net/nl/betalingskostencalculator",
+        "sv": "https://tools.electe.net/sv/kalkylator-for-betalningsavgifter",
+        "ro": "https://tools.electe.net/ro/calculator-de-comision-pentru-plati",
+        "ko": "https://tools.electe.net/ko/%EA%B2%B0%EC%A0%9C-%EC%88%98%EC%88%98%EB%A3%8C-%EA%B3%84%EC%82%B0%EA%B8%B0",
+        "ja": "https://tools.electe.net/ja/%E6%B1%BA%E6%B8%88%E6%89%8B%E6%95%B0%E6%96%99%E8%A8%88%E7%AE%97%E3%83%84%E3%83%BC%E3%83%AB"
       }
     },
     {

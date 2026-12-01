@@ -908,6 +908,9 @@ const AUTHORED_TOOLS: ToolDef[] = [
     // by the legacy-map test, which is the one that knows what exists.
     slugs: { en: 'variance-calculator-online', it: 'calcolo-varianza' },
     category: 'data',
+    // The numbers come from the series box. This flag was missing from
+    // 2026-09-10 to 2026-11-29, so the live page rendered no input at all.
+    series: true,
     inputs: [],
     outputs: [
       { key: 'sampleVariance', format: 'number', primary: true },
@@ -1039,6 +1042,324 @@ const AUTHORED_TOOLS: ToolDef[] = [
       }
     },
     faqs: 4,
+  },
+  /* ─────────────── added 2026-11-29: the gap list ─────────────── */
+  {
+    // VAT added to a net price: VAT = net × rate, gross = net + VAT.
+    // The rate is the reader's (22% ordinary in Italy, 10/5/4 reduced);
+    // no rate is assumed, because a default of 22 is wrong for every
+    // other EU country the pages are published in.
+    id: 'vat',
+    slugs: { en: 'vat-calculator', it: 'calcolo-iva' },
+    category: 'finance',
+    inputs: [
+      { key: 'net', kind: 'number', min: 0, placeholder: 1000 },
+      { key: 'rate', kind: 'percent', min: 0, placeholder: 22 },
+    ],
+    outputs: [
+      { key: 'gross', format: 'currency', primary: true },
+      { key: 'vat', format: 'currency' },
+    ],
+    compute: ({ net, rate }) => {
+      const N = n(net), R = n(rate)
+      if (N === undefined || R === undefined) return { gross: null, vat: null }
+      const vat = round(N * (R / 100)) as number
+      return { gross: round(N + vat), vat }
+    },
+    faqs: 3,
+  },
+  {
+    // VAT removed from a gross price (scorporo): net = gross / (1 + rate),
+    // VAT = gross − net. NOT gross × (1 − rate): the VAT is a percentage of
+    // the net, so taking the rate off the gross overstates it.
+    // The VAT is the remainder after rounding the net, so the two always
+    // add back to the gross to the cent — the invoice has to.
+    id: 'vat-removal',
+    slugs: { en: 'remove-vat-calculator', it: 'scorporo-iva' },
+    category: 'finance',
+    inputs: [
+      { key: 'gross', kind: 'number', min: 0, placeholder: 1220 },
+      { key: 'rate', kind: 'percent', min: 0, placeholder: 22 },
+    ],
+    outputs: [
+      { key: 'net', format: 'currency', primary: true },
+      { key: 'vat', format: 'currency' },
+    ],
+    compute: ({ gross, rate }) => {
+      const G = n(gross), R = n(rate)
+      if (G === undefined || R === undefined || R <= -100) return { net: null, vat: null }
+      const net = round(G / (1 + R / 100)) as number
+      return { net, vat: round(G - net) }
+    },
+    faqs: 3,
+  },
+  {
+    // Constant monthly instalment (French amortisation, the standard for
+    // Italian business and consumer loans):
+    //   payment = P·r / (1 − (1+r)^−n), r = annual rate / 12, n = years × 12.
+    // A zero rate is P / n, handled separately because the formula
+    // divides by zero there. The rate is the nominal annual rate (TAN),
+    // not the APR (TAEG), which also folds in fees — the copy says so.
+    id: 'loan-payment',
+    slugs: { en: 'loan-calculator', it: 'calcolo-rata-finanziamento' },
+    category: 'finance',
+    inputs: [
+      { key: 'principal', kind: 'number', min: 0, placeholder: 100000 },
+      { key: 'rate', kind: 'percent', min: 0, placeholder: 5 },
+      { key: 'years', kind: 'integer', min: 1, placeholder: 20 },
+    ],
+    outputs: [
+      { key: 'monthlyPayment', format: 'currency', primary: true },
+      { key: 'totalInterest', format: 'currency' },
+      { key: 'totalPaid', format: 'currency' },
+    ],
+    compute: ({ principal, rate, years }) => {
+      const P = n(principal), R = n(rate), Y = n(years)
+      if (P === undefined || R === undefined || Y === undefined || Y < 1 || R < 0) {
+        return { monthlyPayment: null, totalInterest: null, totalPaid: null }
+      }
+      const months = Math.round(Y * 12)
+      const r = R / 100 / 12
+      const payment = r === 0 ? P / months : (P * r) / (1 - (1 + r) ** -months)
+      if (!Number.isFinite(payment)) return { monthlyPayment: null, totalInterest: null, totalPaid: null }
+      const total = payment * months
+      return {
+        monthlyPayment: round(payment),
+        totalPaid: round(total),
+        totalInterest: round(total - P),
+      }
+    },
+    faqs: 4,
+  },
+  {
+    // Net burn = monthly costs − monthly revenue; runway = cash ÷ net burn.
+    // Flat, not growth-adjusted: a runway that assumes revenue growth is a
+    // forecast, and the sales-forecast tool is where that belongs. A
+    // business that is not burning has no runway to count — null, never
+    // a large number that reads as "years of safety".
+    id: 'burn-rate',
+    slugs: { en: 'burn-rate-runway-calculator', it: 'calcolo-burn-rate-runway' },
+    category: 'finance',
+    inputs: [
+      { key: 'cash', kind: 'number', min: 0, placeholder: 300000 },
+      { key: 'monthlyCosts', kind: 'number', min: 0, placeholder: 60000 },
+      { key: 'monthlyRevenue', kind: 'number', min: 0, placeholder: 35000 },
+    ],
+    outputs: [
+      { key: 'runwayMonths', format: 'number', primary: true },
+      { key: 'netBurn', format: 'currency' },
+    ],
+    compute: ({ cash, monthlyCosts, monthlyRevenue }) => {
+      const C = n(cash), K = n(monthlyCosts), R = n(monthlyRevenue)
+      if (C === undefined || K === undefined || R === undefined) return { runwayMonths: null, netBurn: null }
+      const burn = K - R
+      return { netBurn: round(burn), runwayMonths: burn > 0 ? round(C / burn, 1) : null }
+    },
+    faqs: 3,
+  },
+  {
+    // CAC = sales & marketing spend ÷ new customers.
+    // Payback (months) = CAC ÷ (monthly revenue per customer × gross margin)
+    // — on GROSS PROFIT, not revenue, the convention investors use: paying
+    // back CAC out of revenue ignores what it costs to serve the customer.
+    // LTV = monthly gross profit per customer ÷ monthly churn (the
+    // steady-state geometric lifetime); needs churn, so it is optional.
+    id: 'cac-payback',
+    slugs: { en: 'cac-payback-calculator', it: 'calcolo-cac-payback' },
+    category: 'sales',
+    inputs: [
+      { key: 'marketingSpend', kind: 'number', min: 0, placeholder: 30000 },
+      { key: 'newCustomers', kind: 'integer', min: 0, placeholder: 60 },
+      { key: 'monthlyRevenuePerCustomer', kind: 'number', min: 0, placeholder: 100 },
+      { key: 'grossMargin', kind: 'percent', min: 0, placeholder: 80 },
+      { key: 'monthlyChurn', kind: 'percent', min: 0, optional: true, placeholder: 2 },
+    ],
+    outputs: [
+      { key: 'paybackMonths', format: 'number', primary: true },
+      { key: 'cac', format: 'currency' },
+      { key: 'ltv', format: 'currency' },
+      { key: 'ltvToCac', format: 'number' },
+    ],
+    compute: ({ marketingSpend, newCustomers, monthlyRevenuePerCustomer, grossMargin, monthlyChurn }) => {
+      const S = n(marketingSpend), N = n(newCustomers), A = n(monthlyRevenuePerCustomer)
+      const M = n(grossMargin), Ch = n(monthlyChurn)
+      const cac = div(S, N)
+      const gp = A !== undefined && M !== undefined ? A * (M / 100) : undefined
+      const payback = cac !== null && gp !== undefined && gp > 0 ? cac / gp : null
+      const ltv = gp !== undefined && Ch !== undefined && Ch > 0 ? gp / (Ch / 100) : null
+      return {
+        cac: round(cac),
+        paybackMonths: round(payback),
+        ltv: round(ltv),
+        ltvToCac: ltv !== null && cac !== null && cac > 0 ? round(ltv / cac) : null,
+      }
+    },
+    faqs: 4,
+  },
+  {
+    // Straight-line depreciation: annual charge = (cost − residual) ÷ life.
+    // The rate is quoted as a share of COST, because that is how the
+    // Italian ministerial coefficients are written (12% for office
+    // furniture means 12% of cost a year). Accumulated depreciation stops
+    // at the depreciable amount: an asset is never worth less than its
+    // residual on the books.
+    id: 'depreciation',
+    slugs: { en: 'depreciation-calculator', it: 'calcolo-ammortamento' },
+    category: 'finance',
+    inputs: [
+      { key: 'cost', kind: 'number', min: 0, placeholder: 50000 },
+      { key: 'residual', kind: 'number', min: 0, placeholder: 5000 },
+      { key: 'usefulLife', kind: 'number', min: 0, placeholder: 5 },
+      { key: 'yearsElapsed', kind: 'number', min: 0, placeholder: 2 },
+    ],
+    outputs: [
+      { key: 'annualCharge', format: 'currency', primary: true },
+      { key: 'rate', format: 'percent' },
+      { key: 'accumulated', format: 'currency' },
+      { key: 'bookValue', format: 'currency' },
+    ],
+    compute: ({ cost, residual, usefulLife, yearsElapsed }) => {
+      const C = n(cost), R = n(residual), L = n(usefulLife), E = n(yearsElapsed)
+      if (C === undefined || R === undefined || L === undefined || L <= 0 || R > C) {
+        return { annualCharge: null, rate: null, accumulated: null, bookValue: null }
+      }
+      const annual = (C - R) / L
+      const elapsed = E === undefined ? undefined : Math.max(0, Math.min(E, L))
+      const accumulated = elapsed === undefined ? null : annual * elapsed
+      return {
+        annualCharge: round(annual),
+        rate: pct(div(annual, C)),
+        accumulated: round(accumulated),
+        bookValue: accumulated === null ? null : round(C - accumulated),
+      }
+    },
+    faqs: 3,
+  },
+  {
+    // CAGR = (end ÷ start)^(1 ÷ years) − 1. The smoothed annual rate that
+    // gets you from start to end; it says nothing about the path. A start
+    // of zero or below has no growth rate, and the tool says so.
+    id: 'cagr',
+    slugs: { en: 'cagr-calculator', it: 'calcolo-cagr' },
+    category: 'finance',
+    inputs: [
+      { key: 'startValue', kind: 'number', min: 0, placeholder: 100000 },
+      { key: 'endValue', kind: 'number', min: 0, placeholder: 161051 },
+      { key: 'years', kind: 'number', min: 0, placeholder: 5 },
+    ],
+    outputs: [
+      { key: 'cagr', format: 'percent', primary: true },
+      { key: 'totalGrowth', format: 'percent' },
+    ],
+    compute: ({ startValue, endValue, years }) => {
+      const S = n(startValue), E = n(endValue), Y = n(years)
+      if (S === undefined || E === undefined || Y === undefined || S <= 0 || E < 0 || Y <= 0) {
+        return { cagr: null, totalGrowth: null }
+      }
+      return { cagr: pct((E / S) ** (1 / Y) - 1), totalGrowth: pct(E / S - 1) }
+    },
+    faqs: 3,
+  },
+  {
+    // Commission = sales × rate; total earnings = base + commission.
+    // A flat rate on the whole amount. Tiered plans (a higher rate above a
+    // threshold) are the next question, and the copy names it rather than
+    // pretending one field covers it.
+    id: 'commission',
+    slugs: { en: 'sales-commission-calculator', it: 'calcolo-provvigioni' },
+    category: 'sales',
+    inputs: [
+      { key: 'sales', kind: 'number', min: 0, placeholder: 80000 },
+      { key: 'rate', kind: 'percent', min: 0, placeholder: 5 },
+      { key: 'baseSalary', kind: 'number', min: 0, optional: true, placeholder: 24000 },
+    ],
+    outputs: [
+      { key: 'commission', format: 'currency', primary: true },
+      { key: 'totalEarnings', format: 'currency' },
+    ],
+    compute: ({ sales, rate, baseSalary }) => {
+      const S = n(sales), R = n(rate), B = n(baseSalary)
+      if (S === undefined || R === undefined) return { commission: null, totalEarnings: null }
+      const commission = round(S * (R / 100)) as number
+      return { commission, totalEarnings: round(commission + (B ?? 0)) }
+    },
+    faqs: 3,
+  },
+  {
+    // The hourly rate a self-employed person needs to charge:
+    //   profit before tax = take-home ÷ (1 − tax rate)
+    //   revenue needed    = profit before tax + business costs
+    //   hourly rate       = revenue ÷ (billable hours a week × working weeks)
+    // The tax rate is the reader's overall effective rate on profit — a
+    // single number, because the real computation (regime forfettario,
+    // IRPEF bands, contributions) depends on facts this page does not ask
+    // for, and the copy says so. Day rate is 8 billable hours.
+    id: 'freelance-rate',
+    slugs: { en: 'freelance-rate-calculator', it: 'calcolo-tariffa-oraria-freelance' },
+    category: 'operations',
+    inputs: [
+      { key: 'targetIncome', kind: 'number', min: 0, placeholder: 40000 },
+      { key: 'annualCosts', kind: 'number', min: 0, placeholder: 8000 },
+      { key: 'taxRate', kind: 'percent', min: 0, placeholder: 30 },
+      { key: 'billableHours', kind: 'number', min: 0, placeholder: 25 },
+      { key: 'workingWeeks', kind: 'number', min: 0, placeholder: 44 },
+    ],
+    outputs: [
+      { key: 'hourlyRate', format: 'currency', primary: true },
+      { key: 'dayRate', format: 'currency' },
+      { key: 'revenueNeeded', format: 'currency' },
+    ],
+    compute: ({ targetIncome, annualCosts, taxRate, billableHours, workingWeeks }) => {
+      const I = n(targetIncome), C = n(annualCosts), T = n(taxRate)
+      const H = n(billableHours), W = n(workingWeeks)
+      if (I === undefined || C === undefined || T === undefined || T >= 100 || T < 0) {
+        return { hourlyRate: null, dayRate: null, revenueNeeded: null }
+      }
+      const revenue = I / (1 - T / 100) + C
+      const hours = H !== undefined && W !== undefined ? H * W : undefined
+      const hourly = div(revenue, hours)
+      return {
+        revenueNeeded: round(revenue),
+        hourlyRate: round(hourly),
+        dayRate: round(hourly === null ? null : hourly * 8),
+      }
+    },
+    faqs: 3,
+  },
+  {
+    // A card or wallet fee of percent + fixed per transaction:
+    //   fee = amount × p + fixed, net = amount − fee
+    //   to net the full amount, charge (amount + fixed) ÷ (1 − p)
+    // The gross-up DIVIDES: adding the fee on top leaves you short,
+    // because the processor charges its percentage on the added fee too.
+    // No processor's prices are built in — they change, and they differ by
+    // card, country and plan; the reader types their own.
+    id: 'payment-fee',
+    slugs: { en: 'payment-fee-calculator', it: 'calcolo-commissioni-pagamento' },
+    category: 'sales',
+    inputs: [
+      { key: 'amount', kind: 'number', min: 0, placeholder: 100 },
+      { key: 'percentFee', kind: 'percent', min: 0, placeholder: 1.5 },
+      { key: 'fixedFee', kind: 'number', min: 0, placeholder: 0.25 },
+    ],
+    outputs: [
+      { key: 'netReceived', format: 'currency', primary: true },
+      { key: 'fee', format: 'currency' },
+      { key: 'chargeToNet', format: 'currency' },
+    ],
+    compute: ({ amount, percentFee, fixedFee }) => {
+      const A = n(amount), P = n(percentFee), F = n(fixedFee)
+      if (A === undefined || P === undefined || F === undefined) {
+        return { netReceived: null, fee: null, chargeToNet: null }
+      }
+      const fee = round(A * (P / 100) + F) as number
+      return {
+        fee,
+        netReceived: round(A - fee),
+        chargeToNet: P < 100 ? round((A + F) / (1 - P / 100)) : null,
+      }
+    },
+    faqs: 3,
   },
   {
     // Sales forecast — Holt's linear trend (double exponential
@@ -1303,7 +1624,27 @@ const AUTHORED_TOOLS: ToolDef[] = [
 export const TOOLS: ToolDef[] = AUTHORED_TOOLS.map((tool) => ({
   ...tool,
   slugs: { ...(LOCALE_SLUGS[tool.id] ?? {}), ...tool.slugs },
+  ...(tool.compute ? { compute: finiteOnly(tool.compute) } : {}),
 }))
+
+/**
+ * The last guard on "never NaN or Infinity". Each formula already returns
+ * null where it cannot compute, but a sum of squares overflows on numbers
+ * nobody types on purpose (1e200 pasted into the variance box), and a
+ * calculator that prints "∞" has said something false. Any non-finite result
+ * becomes null, which the page shows as "—". Found 2026-11-29 when the
+ * variance box came back and the fuzz test learned to feed `series`.
+ */
+function finiteOnly(compute: NonNullable<ToolDef['compute']>): NonNullable<ToolDef['compute']> {
+  return (values) => {
+    const out = compute(values)
+    for (const key of Object.keys(out)) {
+      const v = out[key]
+      if (v !== null && !Number.isFinite(v)) out[key] = null
+    }
+    return out
+  }
+}
 
 export const SERIES_TOOLS: readonly string[] = TOOLS.filter((t) => t.series).map((t) => t.id)
 

@@ -440,6 +440,116 @@ describe('sales forecast', () => {
   })
 })
 
+describe('the November additions', () => {
+  it('VAT: 1,000 net at 22% is 220 of VAT and 1,220 gross', () => {
+    expect(run('vat', { net: 1000, rate: 22 })).toEqual({ gross: 1220, vat: 220 })
+  })
+
+  it('VAT removal: 1,220 gross at 22% hides 1,000 net, not 1,220 × 0.78', () => {
+    // The mistake scorporo exists to prevent: 22% of the GROSS is 268.40,
+    // which would put the net at 951.60. The VAT is 22% of the net.
+    expect(run('vat-removal', { gross: 1220, rate: 22 })).toEqual({ net: 1000, vat: 220 })
+    const r = run('vat-removal', { gross: 100, rate: 22 })
+    expect(r.net).toBe(81.97)
+    expect(r.vat).toBe(18.03)
+  })
+
+  it('loan: 100,000 at 5% over 20 years is 659.96 a month', () => {
+    // French (constant-instalment) amortisation, the Italian standard:
+    // P·r / (1 − (1+r)^−n) with r = 5%/12 and n = 240.
+    const r = run('loan-payment', { principal: 100000, rate: 5, years: 20 })
+    expect(r.monthlyPayment).toBe(659.96)
+    expect(r.totalPaid).toBeCloseTo(158389.37, 0)
+    expect(r.totalInterest).toBeCloseTo(58389.37, 0)
+  })
+
+  it('loan: a zero rate is the principal split evenly', () => {
+    const r = run('loan-payment', { principal: 12000, rate: 0, years: 1 })
+    expect(r.monthlyPayment).toBe(1000)
+    expect(r.totalInterest).toBe(0)
+  })
+
+  it('burn rate: 300k cash burning 25k net a month lasts 12 months', () => {
+    expect(run('burn-rate', { cash: 300000, monthlyCosts: 60000, monthlyRevenue: 35000 }))
+      .toEqual({ netBurn: 25000, runwayMonths: 12 })
+  })
+
+  it('burn rate: a business that earns more than it spends has no runway to count', () => {
+    const r = run('burn-rate', { cash: 300000, monthlyCosts: 30000, monthlyRevenue: 35000 })
+    expect(r.netBurn).toBe(-5000)
+    expect(r.runwayMonths).toBeNull()
+  })
+
+  it('CAC payback: 500 to acquire, 80 of monthly gross profit, pays back in 6.25 months', () => {
+    const r = run('cac-payback', {
+      marketingSpend: 30000, newCustomers: 60, monthlyRevenuePerCustomer: 100,
+      grossMargin: 80, monthlyChurn: 2,
+    })
+    expect(r).toEqual({ cac: 500, paybackMonths: 6.25, ltv: 4000, ltvToCac: 8 })
+  })
+
+  it('CAC payback: LTV needs churn, the payback does not', () => {
+    const r = run('cac-payback', {
+      marketingSpend: 30000, newCustomers: 60, monthlyRevenuePerCustomer: 100, grossMargin: 80,
+    })
+    expect(r.paybackMonths).toBe(6.25)
+    expect(r.ltv).toBeNull()
+    expect(r.ltvToCac).toBeNull()
+  })
+
+  it('depreciation: 50k cost, 5k residual, 5 years — 9,000 a year, 18% of cost', () => {
+    const r = run('depreciation', { cost: 50000, residual: 5000, usefulLife: 5, yearsElapsed: 2 })
+    expect(r).toEqual({ annualCharge: 9000, rate: 0.18, accumulated: 18000, bookValue: 32000 })
+  })
+
+  it('depreciation: an asset past its life stops at its residual value', () => {
+    const r = run('depreciation', { cost: 50000, residual: 5000, usefulLife: 5, yearsElapsed: 9 })
+    expect(r.accumulated).toBe(45000)
+    expect(r.bookValue).toBe(5000)
+  })
+
+  it('CAGR: 100,000 to 161,051 in five years is exactly 10% a year', () => {
+    const r = run('cagr', { startValue: 100000, endValue: 161051, years: 5 })
+    expect(r.cagr).toBe(0.1)
+    expect(r.totalGrowth).toBe(0.6105)
+  })
+
+  it('CAGR: a start of zero has no growth rate', () => {
+    expect(run('cagr', { startValue: 0, endValue: 500, years: 3 }).cagr).toBeNull()
+  })
+
+  it('commission: 5% of 80,000 on a 24,000 base is 28,000 in all', () => {
+    expect(run('commission', { sales: 80000, rate: 5, baseSalary: 24000 }))
+      .toEqual({ commission: 4000, totalEarnings: 28000 })
+    expect(run('commission', { sales: 80000, rate: 5 }).totalEarnings).toBe(4000)
+  })
+
+  it('freelance rate: 40k take-home, 8k costs, 30% tax, 1,100 billable hours is 59.22 an hour', () => {
+    // Profit before tax = 40000 / 0.7 = 57,142.86; revenue = that + 8,000
+    // = 65,142.86; over 25 h × 44 weeks = 1,100 hours.
+    const r = run('freelance-rate', {
+      targetIncome: 40000, annualCosts: 8000, taxRate: 30, billableHours: 25, workingWeeks: 44,
+    })
+    expect(r.hourlyRate).toBe(59.22)
+    expect(r.dayRate).toBe(473.77)
+    expect(r.revenueNeeded).toBeCloseTo(65142.86, 1)
+  })
+
+  it('freelance rate: a 100% tax rate has no rate that works', () => {
+    const r = run('freelance-rate', {
+      targetIncome: 40000, annualCosts: 8000, taxRate: 100, billableHours: 25, workingWeeks: 44,
+    })
+    expect(r.hourlyRate).toBeNull()
+  })
+
+  it('payment fee: 100 at 2.9% + 0.30 nets 96.80, and 103.30 nets the full 100', () => {
+    // Gross-up divides, it does not add: charging 100 + 3.20 = 103.20
+    // still leaves you short, because the fee is charged on the 3.20 too.
+    const r = run('payment-fee', { amount: 100, percentFee: 2.9, fixedFee: 0.3 })
+    expect(r).toEqual({ netReceived: 96.8, fee: 3.2, chargeToNet: 103.3 })
+  })
+})
+
 describe('the registry itself', () => {
   it('never returns NaN or Infinity, whatever it is given', () => {
     // The property that matters most: a calculator printing "NaN" or "∞"
@@ -450,6 +560,9 @@ describe('the registry itself', () => {
       if (!t.compute) continue // a `custom` tool: no formula to fuzz
       for (const bad of nasty) {
         const values = Object.fromEntries(t.inputs.map((i) => [i.key, bad as number]))
+        // The series box is an input too: fuzz it with the same values, and
+        // with magnitudes that overflow a sum of squares.
+        if (t.series) (values as unknown as { series: number[] }).series = [bad as number, 1e200, -1e200, 1e308]
         for (const [key, value] of Object.entries(t.compute(values))) {
           expect(
             value === null || Number.isFinite(value),
@@ -495,6 +608,14 @@ describe('the registry itself', () => {
         seen.add(key)
       }
     }
+  })
+
+  it('gives every calculator something to type into: fields, or the series box', () => {
+    // The variance calculator shipped on 2026-09-10 with no inputs and no
+    // `series` flag, so its live page had nothing to fill in and said
+    // "Fill in the fields above" forever. Found 2026-11-29 by the API work.
+    const empty = TOOLS.filter((t) => !t.custom && t.inputs.length === 0 && !t.series).map((t) => t.id)
+    expect(empty, `calculators with nothing to type into: ${empty.join(', ')}`).toEqual([])
   })
 
   it('has no duplicate tool id', () => {

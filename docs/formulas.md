@@ -567,6 +567,7 @@ Both conventions are always shown, because picking one blind is the mistake this
 
 | input | key | kind | required |
 |---|---|---|---|
+| the pasted series | `series` | numbers | yes |
 
 | output | key | format |
 |---|---|---|
@@ -576,7 +577,7 @@ Both conventions are always shown, because picking one blind is the mistake this
 | Sample standard deviation | `sampleStdDev` | number |
 | Values | `count` | integer |
 
-**Worked example** (the example values the page shows):  → Sample variance = —, Population variance = —, Mean = —, Sample standard deviation = —, Values = 0.
+**Worked examples** for series tools are in `src/registry.test.ts`.
 
 ### Reclassified balance sheet
 
@@ -631,6 +632,226 @@ Two anchors, because either alone misleads. The yield anchor prices the rent as 
 | Left to the tenant | `residualToTenant` | currency |
 
 **Worked example** (the example values the page shows): Value of assets leased = 450000, Annual revenue = 620000, Annual operating costs = 540000, Expected yield (%) = 7 → Indicative annual rent = 31500, Monthly rent = 2625, EBITDA = 80000, Rent as share of EBITDA = 39.38%, Left to the tenant = 48500.
+
+### VAT calculator
+
+`vat` · Finance · [English](https://tools.electe.net/vat-calculator) · [Italian](https://tools.electe.net/it/calcolo-iva)
+
+**Formula.** VAT = net × rate · gross = net + VAT
+
+Enter the price before tax and the VAT rate that applies to it. The calculator multiplies the net by the rate and adds the result back. No rate is filled in for you: Italy's ordinary rate is 22%, with reduced rates of 10%, 5% and 4%, and every other EU country sets its own. To go the other way, from a price that already includes VAT, use the VAT removal calculator.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Net amount (before VAT) | `net` | number ≥ 0 | yes |
+| VAT rate | `rate` | percent ≥ 0 | yes |
+
+| output | key | format |
+|---|---|---|
+| Gross amount (with VAT) (headline) | `gross` | currency |
+| VAT | `vat` | currency |
+
+**Worked example** (the example values the page shows): Net amount (before VAT) = 1000, VAT rate = 22 → Gross amount (with VAT) = 1220, VAT = 220.
+
+### VAT removal calculator
+
+`vat-removal` · Finance · [English](https://tools.electe.net/remove-vat-calculator) · [Italian](https://tools.electe.net/it/scorporo-iva)
+
+**Formula.** Net = gross ÷ (1 + rate) · VAT = gross − net
+
+A price that includes VAT is the net plus a percentage of the net, so the way back is a division: 1,220 at 22% is 1,220 ÷ 1.22 = 1,000 net and 220 of VAT. The common mistake is to take 22% of the gross, which here gives 268.40 of VAT and a net of 951.60: wrong by almost 50. The VAT shown is what remains after the net is rounded to the cent, so net and VAT always add back to the gross.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Gross amount (with VAT) | `gross` | number ≥ 0 | yes |
+| VAT rate | `rate` | percent ≥ 0 | yes |
+
+| output | key | format |
+|---|---|---|
+| Net amount (before VAT) (headline) | `net` | currency |
+| VAT included | `vat` | currency |
+
+**Worked example** (the example values the page shows): Gross amount (with VAT) = 1220, VAT rate = 22 → Net amount (before VAT) = 1000, VAT included = 220.
+
+### Loan calculator
+
+`loan-payment` · Finance · [English](https://tools.electe.net/loan-calculator) · [Italian](https://tools.electe.net/it/calcolo-rata-finanziamento)
+
+**Formula.** Payment = P × r ÷ (1 − (1 + r)^−n), with r = annual rate ÷ 12 and n = years × 12
+
+This is the constant-instalment schedule (French amortisation) that most Italian and European loans use: the same payment every month, mostly interest at the start and mostly principal at the end. Enter the amount borrowed, the nominal annual rate and the term. The total interest is everything you pay above the amount borrowed. At a zero rate the payment is simply the principal split across the months.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Amount borrowed | `principal` | number ≥ 0 | yes |
+| Annual interest rate (nominal) | `rate` | percent ≥ 0 | yes |
+| Term (years) | `years` | integer ≥ 1 | yes |
+
+| output | key | format |
+|---|---|---|
+| Monthly payment (headline) | `monthlyPayment` | currency |
+| Total interest | `totalInterest` | currency |
+| Total repaid | `totalPaid` | currency |
+
+**Worked example** (the example values the page shows): Amount borrowed = 100000, Annual interest rate (nominal) = 5, Term (years) = 20 → Monthly payment = 659.96, Total interest = 58389.38, Total repaid = 158389.38.
+
+### Burn rate and runway calculator
+
+`burn-rate` · Finance · [English](https://tools.electe.net/burn-rate-runway-calculator) · [Italian](https://tools.electe.net/it/calcolo-burn-rate-runway)
+
+**Formula.** Net burn = monthly costs − monthly revenue · Runway (months) = cash ÷ net burn
+
+Net burn is what leaves the bank each month after revenue comes in. Divide the cash you hold by it and you have the number of months before it runs out at today's pace. The figure is flat: it assumes costs and revenue stay where they are. If revenue covers costs there is no burn and no runway to count, and the calculator shows that instead of a large number that reads as safety.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Cash in the bank | `cash` | number ≥ 0 | yes |
+| Monthly costs | `monthlyCosts` | number ≥ 0 | yes |
+| Monthly revenue | `monthlyRevenue` | number ≥ 0 | yes |
+
+| output | key | format |
+|---|---|---|
+| Runway (months) (headline) | `runwayMonths` | number |
+| Net monthly burn | `netBurn` | currency |
+
+**Worked example** (the example values the page shows): Cash in the bank = 300000, Monthly costs = 60000, Monthly revenue = 35000 → Runway (months) = 12, Net monthly burn = 25000.
+
+### CAC payback calculator
+
+`cac-payback` · Sales · [English](https://tools.electe.net/cac-payback-calculator) · [Italian](https://tools.electe.net/it/calcolo-cac-payback)
+
+**Formula.** CAC = spend ÷ new customers · Payback = CAC ÷ (monthly revenue per customer × gross margin) · LTV = monthly gross profit ÷ monthly churn
+
+Enter what you spent on sales and marketing in a period and how many customers it brought in. Payback divides that cost by the gross profit a customer generates each month: gross profit, not revenue, because serving the customer costs money too. If you also enter monthly churn, the calculator estimates lifetime value and the LTV to CAC ratio, the two numbers investors read together.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Sales and marketing spend | `marketingSpend` | number ≥ 0 | yes |
+| New customers acquired | `newCustomers` | integer ≥ 0 | yes |
+| Monthly revenue per customer | `monthlyRevenuePerCustomer` | number ≥ 0 | yes |
+| Gross margin | `grossMargin` | percent ≥ 0 | yes |
+| Monthly churn (optional) | `monthlyChurn` | percent ≥ 0 | optional |
+
+| output | key | format |
+|---|---|---|
+| Payback (months) (headline) | `paybackMonths` | number |
+| Customer acquisition cost | `cac` | currency |
+| Lifetime value | `ltv` | currency |
+| LTV : CAC | `ltvToCac` | number |
+
+**Worked example** (the example values the page shows): Sales and marketing spend = 30000, New customers acquired = 60, Monthly revenue per customer = 100, Gross margin = 80, Monthly churn (optional) = 2 → Payback (months) = 6.25, Customer acquisition cost = 500, Lifetime value = 4000, LTV : CAC = 8.
+
+### Depreciation calculator
+
+`depreciation` · Finance · [English](https://tools.electe.net/depreciation-calculator) · [Italian](https://tools.electe.net/it/calcolo-ammortamento)
+
+**Formula.** Annual charge = (cost − residual value) ÷ useful life · Book value = cost − annual charge × years elapsed
+
+Straight-line depreciation spreads the cost of an asset, less what it will be worth at the end, evenly over its useful life. The rate is shown as a share of cost, the way the Italian ministerial coefficients are written: 12% for office furniture means 12% of the purchase price each year. Accumulated depreciation stops once the asset reaches its residual value, however many years you enter.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Purchase cost | `cost` | number ≥ 0 | yes |
+| Residual value | `residual` | number ≥ 0 | yes |
+| Useful life (years) | `usefulLife` | number ≥ 0 | yes |
+| Years elapsed | `yearsElapsed` | number ≥ 0 | yes |
+
+| output | key | format |
+|---|---|---|
+| Annual depreciation (headline) | `annualCharge` | currency |
+| Rate on cost | `rate` | percent |
+| Accumulated depreciation | `accumulated` | currency |
+| Book value | `bookValue` | currency |
+
+**Worked example** (the example values the page shows): Purchase cost = 50000, Residual value = 5000, Useful life (years) = 5, Years elapsed = 2 → Annual depreciation = 9000, Rate on cost = 18%, Accumulated depreciation = 18000, Book value = 32000.
+
+### CAGR calculator
+
+`cagr` · Finance · [English](https://tools.electe.net/cagr-calculator) · [Italian](https://tools.electe.net/it/calcolo-cagr)
+
+**Formula.** CAGR = (end value ÷ start value)^(1 ÷ years) − 1
+
+CAGR is the constant yearly rate that would take the start value to the end value over the period. Revenue that went from 100,000 to 161,051 in five years grew at exactly 10% a year compounded, even if the actual years were uneven. That is the point and the limit: it smooths the path, so two businesses with the same CAGR can have had very different years.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Starting value | `startValue` | number ≥ 0 | yes |
+| Ending value | `endValue` | number ≥ 0 | yes |
+| Number of years | `years` | number ≥ 0 | yes |
+
+| output | key | format |
+|---|---|---|
+| Compound annual growth rate (headline) | `cagr` | percent |
+| Total growth | `totalGrowth` | percent |
+
+**Worked example** (the example values the page shows): Starting value = 100000, Ending value = 161051, Number of years = 5 → Compound annual growth rate = 10%, Total growth = 61.05%.
+
+### Sales commission calculator
+
+`commission` · Sales · [English](https://tools.electe.net/sales-commission-calculator) · [Italian](https://tools.electe.net/it/calcolo-provvigioni)
+
+**Formula.** Commission = sales × rate · Total earnings = base salary + commission
+
+Enter the sales the commission is paid on and the rate. The base salary is optional; with it, the calculator adds the two for total earnings. It applies one flat rate to the whole amount. Tiered plans, where a higher rate applies above a threshold, need each band calculated separately and added together.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Sales amount | `sales` | number ≥ 0 | yes |
+| Commission rate | `rate` | percent ≥ 0 | yes |
+| Base salary (optional) | `baseSalary` | number ≥ 0 | optional |
+
+| output | key | format |
+|---|---|---|
+| Commission (headline) | `commission` | currency |
+| Total earnings | `totalEarnings` | currency |
+
+**Worked example** (the example values the page shows): Sales amount = 80000, Commission rate = 5, Base salary (optional) = 24000 → Commission = 4000, Total earnings = 28000.
+
+### Freelance rate calculator
+
+`freelance-rate` · Operations · [English](https://tools.electe.net/freelance-rate-calculator) · [Italian](https://tools.electe.net/it/calcolo-tariffa-oraria-freelance)
+
+**Formula.** Revenue needed = take-home ÷ (1 − tax rate) + business costs · Hourly rate = revenue ÷ (billable hours a week × working weeks)
+
+Start from what you want to keep after tax, add back the tax and your business costs, and divide by the hours you can actually bill. Billable hours are the key input: admin, sales and holidays are not paid, so 25 billable hours in a 40-hour week is common. The tax rate is your overall effective rate on profit, entered as one number; the real computation depends on your tax regime and contributions. The day rate assumes 8 billable hours.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Take-home income you want (yearly) | `targetIncome` | number ≥ 0 | yes |
+| Business costs (yearly) | `annualCosts` | number ≥ 0 | yes |
+| Effective tax and contributions rate | `taxRate` | percent ≥ 0 | yes |
+| Billable hours per week | `billableHours` | number ≥ 0 | yes |
+| Working weeks per year | `workingWeeks` | number ≥ 0 | yes |
+
+| output | key | format |
+|---|---|---|
+| Hourly rate (headline) | `hourlyRate` | currency |
+| Day rate (8 hours) | `dayRate` | currency |
+| Revenue needed (yearly) | `revenueNeeded` | currency |
+
+**Worked example** (the example values the page shows): Take-home income you want (yearly) = 40000, Business costs (yearly) = 8000, Effective tax and contributions rate = 30, Billable hours per week = 25, Working weeks per year = 44 → Hourly rate = 59.22, Day rate (8 hours) = 473.77, Revenue needed (yearly) = 65142.86.
+
+### Payment fee calculator
+
+`payment-fee` · Sales · [English](https://tools.electe.net/payment-fee-calculator) · [Italian](https://tools.electe.net/it/calcolo-commissioni-pagamento)
+
+**Formula.** Fee = amount × percentage + fixed fee · To receive the amount, charge (amount + fixed fee) ÷ (1 − percentage)
+
+Most card processors and wallets charge a percentage of each payment plus a fixed amount. Enter your own fees: they differ by provider, card type, country and plan, so none are built in. To pass the fee on, adding it to the price is not enough, because the percentage is charged on the added fee too. The calculator divides instead, which gives the price that leaves you the full amount after fees.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Payment amount | `amount` | number ≥ 0 | yes |
+| Percentage fee | `percentFee` | percent ≥ 0 | yes |
+| Fixed fee per payment | `fixedFee` | number ≥ 0 | yes |
+
+| output | key | format |
+|---|---|---|
+| Amount you receive (headline) | `netReceived` | currency |
+| Fee | `fee` | currency |
+| Charge this to receive the full amount | `chargeToNet` | currency |
+
+**Worked example** (the example values the page shows): Payment amount = 100, Percentage fee = 1.5, Fixed fee per payment = 0.25 → Amount you receive = 98.25, Fee = 1.75, Charge this to receive the full amount = 101.78.
 
 ### Sales forecast calculator
 
