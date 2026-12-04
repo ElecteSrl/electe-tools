@@ -1,11 +1,16 @@
 name: Tests
 
 on:
-  push:
   pull_request:
+    # Checks run once, when the PR becomes ready: opened ready (Dependabot), marked ready for review, or reopened. Not on every push.
+    types: [opened, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
