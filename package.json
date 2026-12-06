@@ -1,6 +1,6 @@
 {
   "name": "electe-tools",
-  "version": "0.2026.12.01",
+  "version": "0.2026.12.06",
   "description": "The formulas and catalog behind tools.electe.net — free business calculators, in the open.",
   "private": true,
   "type": "module",
@@ -24,7 +24,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "typescript": "7.0.2",
+    "typescript": "6.0.3",
     "vitest": "^5.1.1"
   }
 }
