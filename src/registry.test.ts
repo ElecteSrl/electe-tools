@@ -550,6 +550,237 @@ describe('the November additions', () => {
   })
 })
 
+describe('SEO plan tools (2026-12)', () => {
+  it('cash flow forecast: flat 10k in, 12k out from 5k goes negative in month 3', () => {
+    // 5,000 → 3,000 → 1,000 → −1,000 → −3,000 over four months, no growth.
+    const r = run('cash-flow-forecast', {
+      openingBalance: 5000, cashIn: 10000, cashOut: 12000, growthRate: 0, months: 4,
+    })
+    expect(r).toEqual({ closingBalance: -3000, netMonth1: -2000, lowestBalance: -3000, firstNegativeMonth: 3 })
+  })
+
+  it('cash flow forecast: growth compounds cash in only, from month 2', () => {
+    // In: 1000, 1100, 1210 (10%/month); out 1000 flat; opening 0.
+    // Balances 0, 100, 310 — never negative.
+    const r = run('cash-flow-forecast', {
+      openingBalance: 0, cashIn: 1000, cashOut: 1000, growthRate: 10, months: 3,
+    })
+    expect(r.closingBalance).toBe(310)
+    expect(r.netMonth1).toBe(0)
+    expect(r.lowestBalance).toBe(0)
+    expect(r.firstNegativeMonth).toBeNull()
+  })
+
+  it('cash flow forecast: a blank growth rate is no growth', () => {
+    const r = run('cash-flow-forecast', { openingBalance: 100, cashIn: 50, cashOut: 20, months: 2 })
+    expect(r.closingBalance).toBe(160)
+  })
+
+  it('cash flow forecast: a negative opening balance is negative from month 1', () => {
+    const r = run('cash-flow-forecast', {
+      openingBalance: -500, cashIn: 100, cashOut: 100, growthRate: 0, months: 2,
+    })
+    expect(r.firstNegativeMonth).toBe(1)
+    expect(r.lowestBalance).toBe(-500)
+  })
+
+  it('cash flow forecast: months outside 1–24 or a missing field give nulls, not a guess', () => {
+    const empty = { closingBalance: null, netMonth1: null, lowestBalance: null, firstNegativeMonth: null }
+    const base = { openingBalance: 0, cashIn: 10, cashOut: 5, growthRate: 0 }
+    expect(run('cash-flow-forecast', { ...base, months: 0 })).toEqual(empty)
+    expect(run('cash-flow-forecast', { ...base, months: 25 })).toEqual(empty)
+    expect(run('cash-flow-forecast', { ...base, cashIn: undefined, months: 3 })).toEqual(empty)
+    // Cash in cannot shrink by more than all of it.
+    expect(run('cash-flow-forecast', { ...base, growthRate: -150, months: 3 })).toEqual(empty)
+  })
+
+  it('forecast accuracy: pairs of actual, forecast — MAPE, bias, MAE', () => {
+    // (100, 110), (200, 180), (50, 50): abs pct errors 10%, 10%, 0% → MAPE 6.67%.
+    // Signed (forecast − actual)/actual: +10%, −10%, 0 → bias 0. MAE = (10+20+0)/3 = 10.
+    const r = run('forecast-accuracy', { series: [100, 110, 200, 180, 50, 50] })
+    expect(r.mape).toBeCloseTo(0.0667, 4)
+    expect(r.bias).toBe(0)
+    expect(r.mae).toBe(10)
+    expect(r.periods).toBe(3)
+  })
+
+  it('forecast accuracy: positive bias means the forecast ran high', () => {
+    const r = run('forecast-accuracy', { series: [100, 120, 100, 110] })
+    expect(r.bias).toBe(0.15)
+    expect(r.mape).toBe(0.15)
+  })
+
+  it('forecast accuracy: a zero actual counts for MAE and is left out of the percentages', () => {
+    // (0, 5) has no percentage error; (100, 90) is 10%. MAE = (5 + 10) / 2.
+    const r = run('forecast-accuracy', { series: [0, 5, 100, 90] })
+    expect(r.mape).toBe(0.1)
+    expect(r.bias).toBe(-0.1)
+    expect(r.mae).toBe(7.5)
+    expect(r.periods).toBe(2)
+  })
+
+  it('forecast accuracy: all-zero actuals give no percentage, never a division by zero', () => {
+    const r = run('forecast-accuracy', { series: [0, 3, 0, 4] })
+    expect(r.mape).toBeNull()
+    expect(r.bias).toBeNull()
+    expect(r.mae).toBe(3.5)
+  })
+
+  it('forecast accuracy: a negative actual is measured against its size', () => {
+    // Actual −100, forecast −90: forecast is 10 higher → +10% bias, 10% MAPE.
+    const r = run('forecast-accuracy', { series: [-100, -90] })
+    expect(r.mape).toBe(0.1)
+    expect(r.bias).toBe(0.1)
+  })
+
+  it('forecast accuracy: an odd count or an empty box is not a set of pairs', () => {
+    const empty = { mape: null, bias: null, mae: null, periods: null }
+    expect(run('forecast-accuracy', { series: [100, 110, 200] })).toEqual(empty)
+    // A line with one value refuses instead of shifting the pairs after it.
+    const shifted = { series: [100, 110, 200, 180, 50, 50], seriesRows: [[100, 110], [200], [180, 50, 50]] }
+    expect(run('forecast-accuracy', shifted as never)).toEqual(empty)
+    expect(run('forecast-accuracy', { series: [100, 110], seriesRows: [[100, 110], [Number.NaN, 5]] } as never)).toEqual(empty)
+    // One line with an unreadable token refuses too, even though the flat series dropped it.
+    expect(run('forecast-accuracy', { series: [100, 110, 5, 100], seriesRows: [[100, 110, Number.NaN, 5, 100]] } as never)).toEqual(empty)
+    const lines = run('forecast-accuracy', { seriesRows: [[100, 120], [100, 110]] } as never)
+    expect(lines.bias).toBe(0.15)
+    expect(lines.periods).toBe(2)
+    expect(run('forecast-accuracy', { series: [] })).toEqual(empty)
+    expect(run('forecast-accuracy', {})).toEqual(empty)
+  })
+
+  it('scenario analysis: base, best and worst profit and the spread', () => {
+    // Base 100k − 80k = 20k. Best: 110k − 76k = 34k. Worst: 85k − 84k = 1k.
+    const r = run('scenario-analysis', {
+      baseRevenue: 100000, baseCosts: 80000,
+      bestRevenueChange: 10, bestCostChange: -5,
+      worstRevenueChange: -15, worstCostChange: 5,
+    })
+    expect(r).toEqual({ baseProfit: 20000, bestProfit: 34000, worstProfit: 1000, spread: 33000 })
+  })
+
+  it('scenario analysis: a worst case can be a loss, and zero changes collapse the spread', () => {
+    const loss = run('scenario-analysis', {
+      baseRevenue: 100, baseCosts: 90, bestRevenueChange: 0, bestCostChange: 0,
+      worstRevenueChange: -20, worstCostChange: 0,
+    })
+    expect(loss.worstProfit).toBe(-10)
+    expect(loss.spread).toBe(20)
+    const flat = run('scenario-analysis', {
+      baseRevenue: 0, baseCosts: 0, bestRevenueChange: 0, bestCostChange: 0,
+      worstRevenueChange: 0, worstCostChange: 0,
+    })
+    expect(flat).toEqual({ baseProfit: 0, bestProfit: 0, worstProfit: 0, spread: 0 })
+  })
+
+  it('scenario analysis: a missing field or a fall of more than 100% gives nulls', () => {
+    const empty = { baseProfit: null, bestProfit: null, worstProfit: null, spread: null }
+    expect(run('scenario-analysis', { baseRevenue: 100, baseCosts: 50 })).toEqual(empty)
+    expect(run('scenario-analysis', {
+      baseRevenue: 100, baseCosts: 50, bestRevenueChange: 0, bestCostChange: 0,
+      worstRevenueChange: -120, worstCostChange: 0,
+    })).toEqual(empty)
+  })
+})
+
+describe('cash conversion cycle and weighted pipeline (2026-12-07)', () => {
+  const ccc = {
+    revenue: 1200000, cogs: 720000, averageReceivables: 150000,
+    averageInventory: 120000, averagePayables: 90000, periodDays: 365,
+  }
+
+  it('cash conversion cycle: DIO + DSO − DPO, each component shown', () => {
+    // DSO = 150k ÷ 1.2M × 365 = 45.625 → 45.6. DIO = 120k ÷ 720k × 365
+    // = 60.833… → 60.8. DPO = 90k ÷ 720k × 365 = 45.625 → 45.6.
+    // CCC = 60.833 + 45.625 − 45.625 = 60.833… → 60.8, summed unrounded.
+    expect(run('cash-conversion-cycle', ccc)).toEqual({ ccc: 60.8, dso: 45.6, dio: 60.8, dpo: 45.6 })
+  })
+
+  it('cash conversion cycle: a quarter, and a negative cycle when suppliers wait longest', () => {
+    // 90-day quarter: DSO = 10 ÷ 100 × 90 = 9, DIO = 20 ÷ 80 × 90 = 22.5,
+    // DPO = 60 ÷ 80 × 90 = 67.5. CCC = 22.5 + 9 − 67.5 = −36.
+    expect(run('cash-conversion-cycle', {
+      revenue: 100, cogs: 80, averageReceivables: 10, averageInventory: 20,
+      averagePayables: 60, periodDays: 90,
+    })).toEqual({ ccc: -36, dso: 9, dio: 22.5, dpo: 67.5 })
+  })
+
+  it('cash conversion cycle: a zero denominator blanks only what needs it', () => {
+    // Zero revenue: no DSO, so no cycle — but DIO and DPO still stand.
+    const r = run('cash-conversion-cycle', { ...ccc, revenue: 0 })
+    expect(r.dso).toBeNull()
+    expect(r.ccc).toBeNull()
+    expect(r.dio).toBe(60.8)
+    expect(r.dpo).toBe(45.6)
+    // Zero COGS: no DIO, no DPO, no cycle; DSO stands.
+    expect(run('cash-conversion-cycle', { ...ccc, cogs: 0 })).toEqual({ ccc: null, dso: 45.6, dio: null, dpo: null })
+  })
+
+  it('cash conversion cycle: missing or impossible inputs give nulls, never NaN', () => {
+    const empty = { ccc: null, dso: null, dio: null, dpo: null }
+    expect(run('cash-conversion-cycle', { ...ccc, periodDays: undefined })).toEqual(empty)
+    expect(run('cash-conversion-cycle', { ...ccc, periodDays: 0 })).toEqual(empty)
+    expect(run('cash-conversion-cycle', { ...ccc, averagePayables: -1 }).dpo).toBeNull()
+    expect(run('cash-conversion-cycle', { ...ccc, averagePayables: -1 }).ccc).toBeNull()
+    expect(run('cash-conversion-cycle', { ...ccc, revenue: Number.NaN }).dso).toBeNull()
+  })
+
+  const nullStages = {
+    qualifiedWeighted: null, discoveryWeighted: null, proposalWeighted: null,
+    negotiationWeighted: null, commitWeighted: null,
+  }
+  const emptyPipeline = { weightedTotal: null, pipelineTotal: null, blendedProbability: null, ...nullStages }
+
+  it('weighted pipeline: Σ value × probability, with each stage shown', () => {
+    // 200k × 10% = 20k; 150k × 25% = 37.5k; 120k × 50% = 60k;
+    // 80k × 75% = 60k; 40k × 90% = 36k. Weighted = 213.5k of 590k,
+    // blended = 213.5 ÷ 590 = 0.361864… → 0.3619.
+    expect(run('weighted-pipeline-forecast', {
+      qualifiedValue: 200000, qualifiedProbability: 10,
+      discoveryValue: 150000, discoveryProbability: 25,
+      proposalValue: 120000, proposalProbability: 50,
+      negotiationValue: 80000, negotiationProbability: 75,
+      commitValue: 40000, commitProbability: 90,
+    })).toEqual({
+      weightedTotal: 213500, pipelineTotal: 590000, blendedProbability: 0.3619,
+      qualifiedWeighted: 20000, discoveryWeighted: 37500, proposalWeighted: 60000,
+      negotiationWeighted: 60000, commitWeighted: 36000,
+    })
+  })
+
+  it('weighted pipeline: blank stages are left out, and a 0% stage counts in the total only', () => {
+    // Proposal 100 × 40% = 40, commit 50 × 0% = 0. Weighted 40 of 150.
+    expect(run('weighted-pipeline-forecast', {
+      proposalValue: 100, proposalProbability: 40, commitValue: 50, commitProbability: 0,
+    })).toEqual({
+      ...nullStages,
+      weightedTotal: 40, pipelineTotal: 150, blendedProbability: 0.2667,
+      proposalWeighted: 40, commitWeighted: 0,
+    })
+    // A probability with no value is a stage not in use.
+    expect(run('weighted-pipeline-forecast', {
+      proposalValue: 100, proposalProbability: 40, negotiationProbability: 75,
+    }).weightedTotal).toBe(40)
+  })
+
+  it('weighted pipeline: an all-zero pipeline has no blended probability', () => {
+    const r = run('weighted-pipeline-forecast', { qualifiedValue: 0, qualifiedProbability: 10 })
+    expect(r.weightedTotal).toBe(0)
+    expect(r.pipelineTotal).toBe(0)
+    expect(r.blendedProbability).toBeNull()
+  })
+
+  it('weighted pipeline: nothing filled, a value with no probability, or a probability over 100% gives nulls', () => {
+    expect(run('weighted-pipeline-forecast', {})).toEqual(emptyPipeline)
+    expect(run('weighted-pipeline-forecast', {
+      proposalValue: 100, proposalProbability: 40, commitValue: 50,
+    })).toEqual(emptyPipeline)
+    expect(run('weighted-pipeline-forecast', { proposalValue: 100, proposalProbability: 140 })).toEqual(emptyPipeline)
+    expect(run('weighted-pipeline-forecast', { proposalValue: 100, proposalProbability: -5 })).toEqual(emptyPipeline)
+    expect(run('weighted-pipeline-forecast', { proposalValue: -100, proposalProbability: 50 })).toEqual(emptyPipeline)
+  })
+})
+
 describe('the registry itself', () => {
   it('never returns NaN or Infinity, whatever it is given', () => {
     // The property that matters most: a calculator printing "NaN" or "∞"
@@ -655,5 +886,72 @@ describe('the registry itself', () => {
         expect(typeof i.placeholder, `${t.id}.${i.key}`).toBe('number')
       }
     }
+  })
+})
+
+describe('supplier evaluation and KPI dashboard (2026-12-07)', () => {
+  const scores = {
+    aPrice: 8, aQuality: 6, aDelivery: 7, aReliability: 9,
+    bPrice: 6, bQuality: 9, bDelivery: 8, bReliability: 7,
+  }
+
+  it('supplier evaluation: equal weights when none are given, scores out of 100', () => {
+    // A: (8+6+7+9)/4 = 7.5 → 75. B: (6+9+8+7)/4 = 7.5 → 75. A tie: no winner, lead 0.
+    expect(run('supplier-evaluation', scores)).toEqual({
+      bestSupplier: null, scoreA: 75, scoreB: 75, scoreC: null, lead: 0,
+    })
+  })
+
+  it('supplier evaluation: weights are relative and decide the winner', () => {
+    // Weights 40/30/20/10. A = (8·40 + 6·30 + 7·20 + 9·10)/100 = 7.3 → 73.
+    // B = (6·40 + 9·30 + 8·20 + 7·10)/100 = 7.4 → 74. C = (9·40 + 5·30 + 6·20 + 6·10)/100 = 6.9 → 69.
+    // The same weights as 4/3/2/1 give the same answer.
+    const weighted = { ...scores, priceWeight: 40, qualityWeight: 30, deliveryWeight: 20, reliabilityWeight: 10,
+      cPrice: 9, cQuality: 5, cDelivery: 6, cReliability: 6 }
+    const expected = { bestSupplier: 2, scoreA: 73, scoreB: 74, scoreC: 69, lead: 1 }
+    expect(run('supplier-evaluation', weighted)).toEqual(expected)
+    expect(run('supplier-evaluation', { ...weighted, priceWeight: 4, qualityWeight: 3, deliveryWeight: 2,
+      reliabilityWeight: 1 })).toEqual(expected)
+  })
+
+  it('supplier evaluation: a blank weight counts as zero once any weight is set', () => {
+    // Only price matters: A 8 → 80, B 6 → 60.
+    expect(run('supplier-evaluation', { ...scores, priceWeight: 1 })).toEqual({
+      bestSupplier: 1, scoreA: 80, scoreB: 60, scoreC: null, lead: 20,
+    })
+  })
+
+  it('supplier evaluation: refuses scores off the 0–10 scale, a half-scored supplier and zero weights', () => {
+    const blank = { bestSupplier: null, scoreA: null, scoreB: null, scoreC: null, lead: null }
+    expect(run('supplier-evaluation', { ...scores, aPrice: 11 })).toEqual(blank)
+    expect(run('supplier-evaluation', { ...scores, cPrice: 7 })).toEqual(blank)
+    expect(run('supplier-evaluation', { ...scores, priceWeight: 0, qualityWeight: 0 })).toEqual(blank)
+    expect(run('supplier-evaluation', { ...scores, aPrice: undefined })).toEqual(blank)
+  })
+
+  const month = { revenue: 100000, cogs: 40000, operatingExpenses: 70000 }
+
+  it('KPI dashboard: margins, growth, CAC, churn and runway from one month', () => {
+    // Gross profit 60k → 60%. Operating profit 100k − 40k − 70k = −10k → −10%, burn 10k.
+    // Growth (100k − 80k)/80k = 25%. CAC 15k/30 = 500. Churn 12/400 = 3%. Runway 120k/10k = 12.
+    expect(run('kpi-dashboard', {
+      ...month, previousRevenue: 80000, salesMarketingSpend: 15000, newCustomers: 30,
+      customersStart: 400, customersLost: 12, cash: 120000,
+    })).toEqual({
+      operatingMargin: -0.1, grossMargin: 0.6, operatingProfit: -10000, revenueGrowth: 0.25,
+      cac: 500, churnRate: 0.03, monthlyBurn: 10000, runwayMonths: 12,
+    })
+  })
+
+  it('KPI dashboard: a profitable month burns nothing and has no runway to count', () => {
+    const r = run('kpi-dashboard', { ...month, operatingExpenses: 20000, cash: 50000 })
+    expect(r).toMatchObject({ operatingMargin: 0.4, operatingProfit: 40000, monthlyBurn: 0, runwayMonths: null })
+    expect(r).toMatchObject({ revenueGrowth: null, cac: null, churnRate: null })
+  })
+
+  it('KPI dashboard: zero revenue blanks the margins, never divides by zero', () => {
+    const r = run('kpi-dashboard', { revenue: 0, cogs: 0, operatingExpenses: 5000, previousRevenue: 0, cash: 20000 })
+    expect(r).toMatchObject({ operatingMargin: null, grossMargin: null, revenueGrowth: null, operatingProfit: -5000,
+      monthlyBurn: 5000, runwayMonths: 4 })
   })
 })

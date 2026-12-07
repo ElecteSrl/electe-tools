@@ -393,6 +393,43 @@ Scores of 9-10 are promoters, 7-8 passives, 0-6 detractors. Passives are the par
 
 **Worked example** (the example values the page shows): Promoters (9-10) = 240, Passives (7-8) = 120, Detractors (0-6) = 40 → Net Promoter Score = 50, Promoters = 60%, Detractors = 10%, Total responses = 400.
 
+### Supplier evaluation calculator
+
+`supplier-evaluation` · Operations · [English](https://tools.electe.net/supplier-evaluation-calculator) · [Italian](https://tools.electe.net/it/valutazione-fornitori)
+
+**Formula.** Score = Σ (criterion weight × criterion score) ÷ Σ weights × 10 · scores from 0 to 10, result out of 100
+
+Give each supplier a score from 0 to 10 on the four criteria procurement teams use most: price, quality, delivery and reliability. Then set how much each criterion matters. Weights are relative, so 40, 30, 20 and 10 give the same result as 4, 3, 2 and 1; leave them all blank and every criterion counts the same. Once you set one weight, a blank one counts as zero. Each supplier gets a weighted score out of 100, and the calculator names the best one and its lead over the runner-up. The third supplier is optional; score all four of its criteria or none. ELECTE runs the same evaluation on your real purchase, delivery and quality data, and keeps it up to date as new orders come in.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Weight: price | `priceWeight` | number ≥ 0 | optional |
+| Weight: quality | `qualityWeight` | number ≥ 0 | optional |
+| Weight: delivery | `deliveryWeight` | number ≥ 0 | optional |
+| Weight: reliability | `reliabilityWeight` | number ≥ 0 | optional |
+| Supplier 1: price (0–10) | `aPrice` | number ≥ 0 | yes |
+| Supplier 1: quality (0–10) | `aQuality` | number ≥ 0 | yes |
+| Supplier 1: delivery (0–10) | `aDelivery` | number ≥ 0 | yes |
+| Supplier 1: reliability (0–10) | `aReliability` | number ≥ 0 | yes |
+| Supplier 2: price (0–10) | `bPrice` | number ≥ 0 | yes |
+| Supplier 2: quality (0–10) | `bQuality` | number ≥ 0 | yes |
+| Supplier 2: delivery (0–10) | `bDelivery` | number ≥ 0 | yes |
+| Supplier 2: reliability (0–10) | `bReliability` | number ≥ 0 | yes |
+| Supplier 3: price (0–10) | `cPrice` | number ≥ 0 | optional |
+| Supplier 3: quality (0–10) | `cQuality` | number ≥ 0 | optional |
+| Supplier 3: delivery (0–10) | `cDelivery` | number ≥ 0 | optional |
+| Supplier 3: reliability (0–10) | `cReliability` | number ≥ 0 | optional |
+
+| output | key | format |
+|---|---|---|
+| Best supplier (number) (headline) | `bestSupplier` | integer |
+| Supplier 1 score (out of 100) | `scoreA` | number |
+| Supplier 2 score (out of 100) | `scoreB` | number |
+| Supplier 3 score (out of 100) | `scoreC` | number |
+| Lead over the runner-up (points) | `lead` | number |
+
+**Worked example** (the example values the page shows): Weight: price = 40, Weight: quality = 30, Weight: delivery = 20, Weight: reliability = 10, Supplier 1: price (0–10) = 8, Supplier 1: quality (0–10) = 6, Supplier 1: delivery (0–10) = 7, Supplier 1: reliability (0–10) = 9, Supplier 2: price (0–10) = 6, Supplier 2: quality (0–10) = 9, Supplier 2: delivery (0–10) = 8, Supplier 2: reliability (0–10) = 7, Supplier 3: price (0–10) = 9, Supplier 3: quality (0–10) = 5, Supplier 3: delivery (0–10) = 6, Supplier 3: reliability (0–10) = 6 → Best supplier (number) = 2, Supplier 1 score (out of 100) = 73, Supplier 2 score (out of 100) = 74, Supplier 3 score (out of 100) = 69, Lead over the runner-up (points) = 1.
+
 ### Employee productivity calculator
 
 `employee-productivity` · Operations · [English](https://tools.electe.net/employee-productivity-calculator) · [Italian](https://tools.electe.net/it/calcolo-produttivita-dipendente)
@@ -513,6 +550,42 @@ Four numbers every set of accounts contains, turned into the three ratios that s
 
 **Worked example** (the example values the page shows): Revenue = 1200000, Cost of goods sold = 720000, Operating expenses = 300000, Total assets = 900000 → Net margin = 15%, Gross margin = 40%, Operating profit = 180000, Return on assets = 20%.
 
+### Financial ratio calculator
+
+`financial-ratio` · Finance · [English](https://tools.electe.net/financial-ratio-calculator) · [Italian](https://tools.electe.net/it/calcolatore-indici-di-bilancio)
+
+**Formula.** Current ratio = current assets ÷ current liabilities · Quick ratio = (current assets − inventory) ÷ current liabilities · Cash ratio = cash ÷ current liabilities · Debt-to-equity = total liabilities ÷ equity · Debt ratio = total liabilities ÷ total assets · ROE = net income ÷ equity · ROA = net income ÷ total assets · Net margin = net income ÷ revenue · Interest coverage = EBIT ÷ interest expense
+
+Enter balance sheet amounts at the same date and revenue, net income, EBIT and interest expense for the same period. Current, quick and cash ratios ask how readily short-term assets cover short-term liabilities; debt ratios show how the assets are funded; ROE, ROA and net margin measure returns; interest coverage compares operating earnings with the interest bill. Only current assets and current liabilities are required. Leave unrelated lines blank and their ratios appear as a dash. A zero or missing denominator makes a ratio undefined, never infinity. Debt ratio, ROE, ROA and net margin are percentages; the other results are multiples.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Current assets | `currentAssets` | number ≥ 0 | yes |
+| Current liabilities | `currentLiabilities` | number ≥ 0 | yes |
+| Inventory | `inventory` | number ≥ 0 | optional |
+| Cash and equivalents | `cash` | number ≥ 0 | optional |
+| Total assets | `totalAssets` | number ≥ 0 | optional |
+| Total liabilities | `totalLiabilities` | number ≥ 0 | optional |
+| Equity | `equity` | number | optional |
+| Revenue | `revenue` | number ≥ 0 | optional |
+| Net income | `netIncome` | number | optional |
+| EBIT (earnings before interest and tax) | `ebit` | number | optional |
+| Interest expense | `interestExpense` | number ≥ 0 | optional |
+
+| output | key | format |
+|---|---|---|
+| Current ratio (headline) | `currentRatio` | number |
+| Quick ratio | `quickRatio` | number |
+| Cash ratio | `cashRatio` | number |
+| Debt-to-equity | `debtToEquity` | number |
+| Debt ratio | `debtRatio` | percent |
+| Return on equity (ROE) | `roe` | percent |
+| Return on assets (ROA) | `roa` | percent |
+| Net margin | `netMargin` | percent |
+| Interest coverage | `interestCoverage` | number |
+
+**Worked example** (the example values the page shows): Current assets = 150000, Current liabilities = 100000, Inventory = 50000, Cash and equivalents = 20000, Total assets = 500000, Total liabilities = 200000, Equity = 300000, Revenue = 800000, Net income = 60000, EBIT (earnings before interest and tax) = 90000, Interest expense = 30000 → Current ratio = 1.50, Quick ratio = 1, Cash ratio = 0.20, Debt-to-equity = 0.67, Debt ratio = 40%, Return on equity (ROE) = 20%, Return on assets (ROA) = 12%, Net margin = 7.5%, Interest coverage = 3.
+
 ### KPI attainment calculator
 
 `kpi-attainment` · Operations · [English](https://tools.electe.net/kpi-attainment-calculator) · [Italian](https://tools.electe.net/it/gestione-kpi)
@@ -534,6 +607,39 @@ Attainment against a target is the headline, but it is often misleading on its o
 | Progress from baseline | `progressFromBaseline` | percent |
 
 **Worked example** (the example values the page shows): Current value = 84, Target = 100, Starting baseline = 60 → Attainment = 84%, Remaining gap = 16, Progress from baseline = 60%.
+
+### Business KPI dashboard generator
+
+`kpi-dashboard` · Operations · [English](https://tools.electe.net/kpi-dashboard-generator) · [Italian](https://tools.electe.net/it/generatore-dashboard-kpi)
+
+**Formula.** Operating margin = (revenue − COGS − operating expenses) ÷ revenue · Gross margin = (revenue − COGS) ÷ revenue · CAC = sales and marketing spend ÷ new customers · Churn = customers lost ÷ customers at start · Runway = cash ÷ monthly burn
+
+Enter one month's revenue, cost of goods sold and operating expenses (everything else you spend: salaries, rent, software, marketing). That is enough for the operating profit and both margins. Add last month's revenue for growth, sales and marketing spend with new customers for the customer acquisition cost, customers at the start of the month and customers lost for the churn rate, and your cash balance for the runway. Monthly burn is the operating loss; in a profitable month it is zero and there is no runway to count. Every KPI you leave inputs blank for stays blank instead of showing a made-up number. ELECTE builds the same dashboard from your connected accounting, CRM and payment data, refreshes it every day and flags the KPIs that move.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Revenue this month | `revenue` | number ≥ 0 | yes |
+| Cost of goods sold this month | `cogs` | number ≥ 0 | yes |
+| Operating expenses this month | `operatingExpenses` | number ≥ 0 | yes |
+| Revenue last month | `previousRevenue` | number ≥ 0 | optional |
+| Sales and marketing spend this month | `salesMarketingSpend` | number ≥ 0 | optional |
+| New customers this month | `newCustomers` | integer ≥ 0 | optional |
+| Customers at the start of the month | `customersStart` | integer ≥ 0 | optional |
+| Customers lost this month | `customersLost` | integer ≥ 0 | optional |
+| Cash in the bank | `cash` | number ≥ 0 | optional |
+
+| output | key | format |
+|---|---|---|
+| Operating margin (headline) | `operatingMargin` | percent |
+| Gross margin | `grossMargin` | percent |
+| Operating profit | `operatingProfit` | currency |
+| Revenue growth, month on month | `revenueGrowth` | percent |
+| Customer acquisition cost (CAC) | `cac` | currency |
+| Customer churn rate | `churnRate` | percent |
+| Monthly burn | `monthlyBurn` | currency |
+| Cash runway (months) | `runwayMonths` | number |
+
+**Worked example** (the example values the page shows): Revenue this month = 100000, Cost of goods sold this month = 40000, Operating expenses this month = 70000, Revenue last month = 80000, Sales and marketing spend this month = 15000, New customers this month = 30, Customers at the start of the month = 400, Customers lost this month = 12, Cash in the bank = 120000 → Operating margin = -10%, Gross margin = 60%, Operating profit = -10000, Revenue growth, month on month = 25%, Customer acquisition cost (CAC) = 500, Customer churn rate = 3%, Monthly burn = 10000, Cash runway (months) = 12.
 
 ### Domestic worker holiday calculator
 
@@ -576,6 +682,49 @@ Both conventions are always shown, because picking one blind is the mistake this
 | Mean | `mean` | number |
 | Sample standard deviation | `sampleStdDev` | number |
 | Values | `count` | integer |
+
+**Worked examples** for series tools are in `src/registry.test.ts`.
+
+### Forecast accuracy calculator
+
+`forecast-accuracy` · Data · [English](https://tools.electe.net/forecast-accuracy-calculator) · [Italian](https://tools.electe.net/it/calcolo-accuratezza-previsioni)
+
+**Formula.** MAPE = mean of |forecast − actual| ÷ |actual| · Bias = mean of (forecast − actual) ÷ |actual| · MAE = mean of |forecast − actual|
+
+Paste two spreadsheet columns, actual then forecast, one period per row: the numbers are read in pairs, so the count has to be even. MAPE is the typical size of the error as a share of the actual; bias is the same with the sign kept, positive when the forecast ran high and negative when it ran low. MAE is the average error in your own units. A period whose actual is zero has no percentage error, so it is left out of MAPE and bias rather than divided by, and still counts in MAE. With a few periods, or actuals close to zero, MAPE swings a lot: read it with MAE beside it.
+
+| input | key | kind | required |
+|---|---|---|---|
+| the pasted series | `series` | numbers | yes |
+
+| output | key | format |
+|---|---|---|
+| MAPE (mean absolute percentage error) (headline) | `mape` | percent |
+| Bias (mean percentage error) | `bias` | percent |
+| MAE (mean absolute error) | `mae` | number |
+| Periods | `periods` | integer |
+
+**Worked examples** for series tools are in `src/registry.test.ts`.
+
+### Anomaly detection
+
+`anomaly-detection` · Data · [English](https://tools.electe.net/anomaly-detection) · [Italian](https://tools.electe.net/it/rilevamento-anomalie)
+
+**Formula.** Robust z = (x − median) ÷ (1.4826 × MAD) · MAD = median(|x − median|) · Flag when |z| > threshold (default 3.5)
+
+Paste one number per line, or separate values with commas. The median and median absolute deviation (MAD) describe the typical point without letting a few extreme values dominate the result. Multiplying MAD by 1.4826 makes it comparable with standard deviation for normally distributed data. A point is flagged when its absolute robust z-score is strictly above the threshold, which defaults to 3.5. The MAD shown is the unscaled value, in the same units as your data. If MAD is zero, points equal to the median have a score of zero and any different point is flagged.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Anomaly threshold (absolute robust z-score) | `threshold` | number ≥ 0 | optional |
+| the pasted series | `series` | numbers | yes |
+
+| output | key | format |
+|---|---|---|
+| Anomalies found (headline) | `count` | integer |
+| Share of points flagged | `share` | percent |
+| Median | `median` | number |
+| MAD (median absolute deviation) | `mad` | number |
 
 **Worked examples** for series tools are in `src/registry.test.ts`.
 
@@ -715,6 +864,117 @@ Net burn is what leaves the bank each month after revenue comes in. Divide the c
 | Net monthly burn | `netBurn` | currency |
 
 **Worked example** (the example values the page shows): Cash in the bank = 300000, Monthly costs = 60000, Monthly revenue = 35000 → Runway (months) = 12, Net monthly burn = 25000.
+
+### Cash flow forecast calculator
+
+`cash-flow-forecast` · Finance · [English](https://tools.electe.net/cash-flow-forecast-calculator) · [Italian](https://tools.electe.net/it/calcolo-previsione-flussi-di-cassa)
+
+**Formula.** Cash in (month m) = cash in × (1 + growth)^(m − 1) · Balance (month m) = previous balance + cash in − cash out
+
+Start from the cash you hold today, add what you expect to come in each month and subtract what you expect to go out. Only cash in grows, by plain monthly compounding of the rate you give; cash out stays flat, so you can see what growth alone does to the balance. The lowest balance and the first negative month are read from the month-end balances, and a dash in the last field means the balance never drops below zero in the period. It is a projection from three numbers, not from your books: seasonality, one-off payments and payment terms are not in it.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Opening cash balance | `openingBalance` | number | yes |
+| Expected cash in per month | `cashIn` | number ≥ 0 | yes |
+| Expected cash out per month | `cashOut` | number ≥ 0 | yes |
+| Monthly growth of cash in (%) | `growthRate` | percent | optional |
+| Months to project (1–24) | `months` | integer ≥ 1 | yes |
+
+| output | key | format |
+|---|---|---|
+| Closing balance (headline) | `closingBalance` | currency |
+| Net cash flow, month 1 | `netMonth1` | currency |
+| Lowest projected balance | `lowestBalance` | currency |
+| First month below zero | `firstNegativeMonth` | integer |
+
+**Worked example** (the example values the page shows): Opening cash balance = 50000, Expected cash in per month = 40000, Expected cash out per month = 45000, Monthly growth of cash in (%) = 2, Months to project (1–24) = 12 → Closing balance = 46483.59, Net cash flow, month 1 = -5000, Lowest projected balance = 32324.84, First month below zero = —.
+
+### Scenario analysis calculator
+
+`scenario-analysis` · Finance · [English](https://tools.electe.net/scenario-analysis-calculator) · [Italian](https://tools.electe.net/it/calcolo-analisi-di-scenario)
+
+**Formula.** Profit = revenue × (1 + revenue change) − costs × (1 + cost change) · Spread = best-case profit − worst-case profit
+
+Enter this year's plan as the base case, then say how far revenue and costs could move in a good year and in a bad one. The calculator applies each percentage change to the base and shows the profit in all three cases. The worst case comes first because it is the one a plan has to survive; the spread tells you how wide the range of outcomes is. The changes are applied to totals, so they do not separate fixed from variable costs: if your costs rise with volume, put that into the cost change yourself.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Base revenue | `baseRevenue` | number ≥ 0 | yes |
+| Base costs | `baseCosts` | number ≥ 0 | yes |
+| Best case: revenue change (%) | `bestRevenueChange` | percent | yes |
+| Best case: cost change (%) | `bestCostChange` | percent | yes |
+| Worst case: revenue change (%) | `worstRevenueChange` | percent | yes |
+| Worst case: cost change (%) | `worstCostChange` | percent | yes |
+
+| output | key | format |
+|---|---|---|
+| Worst-case profit (headline) | `worstProfit` | currency |
+| Base-case profit | `baseProfit` | currency |
+| Best-case profit | `bestProfit` | currency |
+| Spread (best − worst) | `spread` | currency |
+
+**Worked example** (the example values the page shows): Base revenue = 500000, Base costs = 420000, Best case: revenue change (%) = 10, Best case: cost change (%) = -3, Worst case: revenue change (%) = -15, Worst case: cost change (%) = 5 → Worst-case profit = -16000, Base-case profit = 80000, Best-case profit = 142600, Spread (best − worst) = 158600.
+
+### Cash conversion cycle calculator
+
+`cash-conversion-cycle` · Finance · [English](https://tools.electe.net/cash-conversion-cycle-calculator) · [Italian](https://tools.electe.net/it/calcolo-ciclo-conversione-cassa)
+
+**Formula.** DSO = receivables ÷ revenue × days · DIO = inventory ÷ COGS × days · DPO = payables ÷ COGS × days · CCC = DIO + DSO − DPO
+
+Enter revenue and cost of goods sold for a period, the average receivables, inventory and payables over the same period, and the number of days it covers: 365 for a year, 90 for a quarter. DIO is how long stock sits before it is sold, DSO how long customers take to pay, DPO how long you take to pay suppliers. The cycle adds the first two and subtracts the third: it is how many days the money you spend on stock stays out of your bank account. A shorter cycle frees cash; a negative one means suppliers are funding your operations. DPO is measured against cost of goods sold, the usual convention when purchases are not reported separately.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Revenue for the period | `revenue` | number ≥ 0 | yes |
+| Cost of goods sold for the period | `cogs` | number ≥ 0 | yes |
+| Average accounts receivable | `averageReceivables` | number ≥ 0 | yes |
+| Average inventory | `averageInventory` | number ≥ 0 | yes |
+| Average accounts payable | `averagePayables` | number ≥ 0 | yes |
+| Days in the period | `periodDays` | integer ≥ 1 | yes |
+
+| output | key | format |
+|---|---|---|
+| Cash conversion cycle (headline) | `ccc` | days |
+| DSO (days sales outstanding) | `dso` | days |
+| DIO (days inventory outstanding) | `dio` | days |
+| DPO (days payables outstanding) | `dpo` | days |
+
+**Worked example** (the example values the page shows): Revenue for the period = 1200000, Cost of goods sold for the period = 720000, Average accounts receivable = 150000, Average inventory = 120000, Average accounts payable = 90000, Days in the period = 365 → Cash conversion cycle = 60.80 days, DSO (days sales outstanding) = 45.60 days, DIO (days inventory outstanding) = 60.80 days, DPO (days payables outstanding) = 45.60 days.
+
+### Weighted pipeline forecast calculator
+
+`weighted-pipeline-forecast` · Sales · [English](https://tools.electe.net/weighted-pipeline-forecast-calculator) · [Italian](https://tools.electe.net/it/previsione-pipeline-ponderata)
+
+**Formula.** Weighted pipeline = Σ (value in stage × stage win probability) · Blended probability = weighted pipeline ÷ total pipeline
+
+For each stage of your sales process, enter the total value of the open deals sitting in it and the share of deals at that stage that usually end up won. The calculator multiplies each stage’s value by its probability and adds the results: that is the weighted pipeline, the sales you can expect if your past win rates hold. The five stage names are a common sequence; if yours differ, use the fields in order and leave any stage you do not have blank. A stage with a value needs a probability between 0 and 100%, otherwise no result is shown. The blended probability is the weighted total divided by the whole pipeline.
+
+| input | key | kind | required |
+|---|---|---|---|
+| Qualified: open deal value | `qualifiedValue` | number ≥ 0 | optional |
+| Qualified: win probability (%) | `qualifiedProbability` | percent ≥ 0 | optional |
+| Discovery: open deal value | `discoveryValue` | number ≥ 0 | optional |
+| Discovery: win probability (%) | `discoveryProbability` | percent ≥ 0 | optional |
+| Proposal: open deal value | `proposalValue` | number ≥ 0 | optional |
+| Proposal: win probability (%) | `proposalProbability` | percent ≥ 0 | optional |
+| Negotiation: open deal value | `negotiationValue` | number ≥ 0 | optional |
+| Negotiation: win probability (%) | `negotiationProbability` | percent ≥ 0 | optional |
+| Commit: open deal value | `commitValue` | number ≥ 0 | optional |
+| Commit: win probability (%) | `commitProbability` | percent ≥ 0 | optional |
+
+| output | key | format |
+|---|---|---|
+| Weighted pipeline (headline) | `weightedTotal` | currency |
+| Total pipeline (unweighted) | `pipelineTotal` | currency |
+| Blended win probability | `blendedProbability` | percent |
+| Qualified, weighted | `qualifiedWeighted` | currency |
+| Discovery, weighted | `discoveryWeighted` | currency |
+| Proposal, weighted | `proposalWeighted` | currency |
+| Negotiation, weighted | `negotiationWeighted` | currency |
+| Commit, weighted | `commitWeighted` | currency |
+
+**Worked example** (the example values the page shows): Qualified: open deal value = 200000, Qualified: win probability (%) = 10, Discovery: open deal value = 150000, Discovery: win probability (%) = 25, Proposal: open deal value = 120000, Proposal: win probability (%) = 50, Negotiation: open deal value = 80000, Negotiation: win probability (%) = 75, Commit: open deal value = 40000, Commit: win probability (%) = 90 → Weighted pipeline = 213500, Total pipeline (unweighted) = 590000, Blended win probability = 36.19%, Qualified, weighted = 20000, Discovery, weighted = 37500, Proposal, weighted = 60000, Negotiation, weighted = 60000, Commit, weighted = 36000.
 
 ### CAC payback calculator
 

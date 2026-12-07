@@ -88,7 +88,7 @@ export interface ToolDef {
    * registry is what owns slugs, categories and copy keys; only the body
    * of the page differs.
    */
-  custom?: 'histogram' | 'csv-merge' | 'data-viz' | 'llm' | 'iban'
+  custom?: 'histogram' | 'csv-merge' | 'data-viz' | 'llm' | 'iban' | 'electre'
   /**
    * Message keys a custom component asks for that nothing else can
    * derive — button labels, hints, error strings.
@@ -660,6 +660,95 @@ const AUTHORED_TOOLS: ToolDef[] = [
 
   /* ──────────────────────── operations ─────────────────────── */
   {
+    id: 'electre-decision',
+    slugs: { en: 'electre-decision-tool', it: 'metodo-electre' },
+    category: 'operations',
+    custom: 'electre',
+    extraKeys: [
+      'decisionMatrix', 'alternative', 'criterion', 'weight', 'direction',
+      'directions.max', 'directions.min', 'addAlternative', 'addCriterion',
+      'removeAlternative', 'removeCriterion', 'preset',
+      'presetCriteria.price', 'presetCriteria.quality', 'presetCriteria.deliveryTime',
+      'presetCriteria.reliability', 'presetAlternatives.a', 'presetAlternatives.b',
+      'presetAlternatives.c', 'alternativePlaceholder', 'criterionPlaceholder',
+      'scoreFor', 'thresholdsHint', 'countsTitle', 'emptyKernel', 'invalid',
+    ],
+    inputs: [
+      { key: 'alternatives', kind: 'integer', optional: true, placeholder: 3 },
+      { key: 'criteria', kind: 'integer', optional: true, placeholder: 4 },
+      { key: 'concordanceThreshold', kind: 'number', min: 0, optional: true, placeholder: 0.65 },
+      { key: 'discordanceThreshold', kind: 'number', min: 0, optional: true, placeholder: 0.35 },
+    ],
+    outputs: [
+      { key: 'kernel', format: 'integer', primary: true },
+      { key: 'outranks', format: 'integer' },
+      { key: 'outrankedBy', format: 'integer' },
+    ],
+    faqs: 3,
+  },
+  {
+    // Weighted supplier scorecard: up to three suppliers scored 0–10 on
+    // price, quality, delivery and reliability. Weights are relative (40/30/
+    // 20/10 and 4/3/2/1 are the same); with none set every criterion counts
+    // the same, and once one is set a blank weight counts as zero. Score =
+    // Σ(weight × score) ÷ Σweight × 10, out of 100. A tie names no winner.
+    id: 'supplier-evaluation',
+    slugs: { en: 'supplier-evaluation-calculator', it: 'valutazione-fornitori' },
+    category: 'operations',
+    inputs: [
+      { key: 'priceWeight', kind: 'number', min: 0, optional: true, placeholder: 40 },
+      { key: 'qualityWeight', kind: 'number', min: 0, optional: true, placeholder: 30 },
+      { key: 'deliveryWeight', kind: 'number', min: 0, optional: true, placeholder: 20 },
+      { key: 'reliabilityWeight', kind: 'number', min: 0, optional: true, placeholder: 10 },
+      { key: 'aPrice', kind: 'number', min: 0, placeholder: 8 },
+      { key: 'aQuality', kind: 'number', min: 0, placeholder: 6 },
+      { key: 'aDelivery', kind: 'number', min: 0, placeholder: 7 },
+      { key: 'aReliability', kind: 'number', min: 0, placeholder: 9 },
+      { key: 'bPrice', kind: 'number', min: 0, placeholder: 6 },
+      { key: 'bQuality', kind: 'number', min: 0, placeholder: 9 },
+      { key: 'bDelivery', kind: 'number', min: 0, placeholder: 8 },
+      { key: 'bReliability', kind: 'number', min: 0, placeholder: 7 },
+      { key: 'cPrice', kind: 'number', min: 0, optional: true, placeholder: 9 },
+      { key: 'cQuality', kind: 'number', min: 0, optional: true, placeholder: 5 },
+      { key: 'cDelivery', kind: 'number', min: 0, optional: true, placeholder: 6 },
+      { key: 'cReliability', kind: 'number', min: 0, optional: true, placeholder: 6 },
+    ],
+    outputs: [
+      { key: 'bestSupplier', format: 'integer', primary: true },
+      { key: 'scoreA', format: 'number' },
+      { key: 'scoreB', format: 'number' },
+      { key: 'scoreC', format: 'number' },
+      { key: 'lead', format: 'number' },
+    ],
+    compute: (v) => {
+      const blank: ToolResult = { bestSupplier: null, scoreA: null, scoreB: null, scoreC: null, lead: null }
+      const criteria = ['Price', 'Quality', 'Delivery', 'Reliability'] as const
+      const rawWeights = criteria.map((c) => n(v[`${c.toLowerCase()}Weight`]))
+      if (rawWeights.some((w) => w !== undefined && w < 0)) return blank
+      const anySet = rawWeights.some((w) => w !== undefined)
+      const weights = rawWeights.map((w) => (anySet ? w ?? 0 : 1))
+      const total = weights.reduce((a, b) => a + b, 0)
+      if (total <= 0) return blank
+      const scoreOf = (prefix: 'a' | 'b' | 'c'): number | null | 'invalid' => {
+        const s = criteria.map((c) => n(v[`${prefix}${c}`]))
+        if (s.every((x) => x === undefined)) return null
+        if (s.some((x) => x === undefined || x < 0 || x > 10)) return 'invalid'
+        return (s as number[]).reduce((acc, x, i) => acc + x * weights[i], 0) / total * 10
+      }
+      const raw = [scoreOf('a'), scoreOf('b'), scoreOf('c')]
+      if (raw.includes('invalid') || raw[0] === null || raw[1] === null) return blank
+      const scores = raw.map((x) => (x === null ? null : round(x as number)))
+      const ranked = scores.map((x, i) => ({ x, i })).filter((e) => e.x !== null)
+        .sort((p, q) => (q.x as number) - (p.x as number))
+      const lead = round((ranked[0].x as number) - (ranked[1].x as number))
+      return {
+        bestSupplier: lead === 0 ? null : ranked[0].i + 1,
+        scoreA: scores[0], scoreB: scores[1], scoreC: scores[2], lead,
+      }
+    },
+    faqs: 3,
+  },
+  {
     // Revenue per employee and per hour — the two productivity numbers a
     // small business can actually compute without a time-tracking system.
     id: 'employee-productivity',
@@ -834,6 +923,57 @@ const AUTHORED_TOOLS: ToolDef[] = [
     faqs: 3,
   },
   {
+    // Liquidity, leverage, profitability and interest coverage. Each ratio
+    // stands alone, so a blank optional input affects only its own outputs.
+    // Percentages stay as fractions until render; the others are multiples.
+    id: 'financial-ratio',
+    slugs: { en: 'financial-ratio-calculator', it: 'calcolatore-indici-di-bilancio' },
+    category: 'finance',
+    inputs: [
+      { key: 'currentAssets', kind: 'number', min: 0, placeholder: 150000 },
+      { key: 'currentLiabilities', kind: 'number', min: 0, placeholder: 100000 },
+      { key: 'inventory', kind: 'number', min: 0, optional: true, placeholder: 50000 },
+      { key: 'cash', kind: 'number', min: 0, optional: true, placeholder: 20000 },
+      { key: 'totalAssets', kind: 'number', min: 0, optional: true, placeholder: 500000 },
+      { key: 'totalLiabilities', kind: 'number', min: 0, optional: true, placeholder: 200000 },
+      { key: 'equity', kind: 'number', optional: true, placeholder: 300000 },
+      { key: 'revenue', kind: 'number', min: 0, optional: true, placeholder: 800000 },
+      { key: 'netIncome', kind: 'number', optional: true, placeholder: 60000 },
+      { key: 'ebit', kind: 'number', optional: true, placeholder: 90000 },
+      { key: 'interestExpense', kind: 'number', min: 0, optional: true, placeholder: 30000 },
+    ],
+    outputs: [
+      { key: 'currentRatio', format: 'number', primary: true },
+      { key: 'quickRatio', format: 'number' },
+      { key: 'cashRatio', format: 'number' },
+      { key: 'debtToEquity', format: 'number' },
+      { key: 'debtRatio', format: 'percent' },
+      { key: 'roe', format: 'percent' },
+      { key: 'roa', format: 'percent' },
+      { key: 'netMargin', format: 'percent' },
+      { key: 'interestCoverage', format: 'number' },
+    ],
+    compute: (v) => {
+      const CA = n(v.currentAssets), CL = n(v.currentLiabilities)
+      const I = n(v.inventory), C = n(v.cash)
+      const TA = n(v.totalAssets), TL = n(v.totalLiabilities), E = n(v.equity)
+      const R = n(v.revenue), NI = n(v.netIncome)
+      const EBIT = n(v.ebit), IE = n(v.interestExpense)
+      return {
+        currentRatio: round(div(CA, CL)),
+        quickRatio: CA !== undefined && I !== undefined ? round(div(CA - I, CL)) : null,
+        cashRatio: round(div(C, CL)),
+        debtToEquity: round(div(TL, E)),
+        debtRatio: pct(div(TL, TA)),
+        roe: pct(div(NI, E)),
+        roa: pct(div(NI, TA)),
+        netMargin: pct(div(NI, R)),
+        interestCoverage: round(div(EBIT, IE)),
+      }
+    },
+    faqs: 4,
+  },
+  {
     // KPI attainment = actual / target, and the gap that closes it.
     // Works for lower-is-better targets too, which most KPI calculators
     // silently get backwards.
@@ -858,6 +998,58 @@ const AUTHORED_TOOLS: ToolDef[] = [
         gap: round(T - A),
         progressFromBaseline: B === undefined || T - B === 0 ? null : pct((A - B) / (T - B)),
       }
+    },
+    faqs: 3,
+  },
+  {
+    // One month's figures turned into the KPIs a small business reviews:
+    // margins, growth, CAC, churn, burn and runway. Operating expenses are
+    // everything except cost of goods sold. Burn is the operating loss (0
+    // in a profitable month, when there is no runway to count).
+    id: 'kpi-dashboard',
+    slugs: { en: 'kpi-dashboard-generator', it: 'generatore-dashboard-kpi' },
+    category: 'operations',
+    inputs: [
+      { key: 'revenue', kind: 'number', min: 0, placeholder: 100000 },
+      { key: 'cogs', kind: 'number', min: 0, placeholder: 40000 },
+      { key: 'operatingExpenses', kind: 'number', min: 0, placeholder: 70000 },
+      { key: 'previousRevenue', kind: 'number', min: 0, optional: true, placeholder: 80000 },
+      { key: 'salesMarketingSpend', kind: 'number', min: 0, optional: true, placeholder: 15000 },
+      { key: 'newCustomers', kind: 'integer', min: 0, optional: true, placeholder: 30 },
+      { key: 'customersStart', kind: 'integer', min: 0, optional: true, placeholder: 400 },
+      { key: 'customersLost', kind: 'integer', min: 0, optional: true, placeholder: 12 },
+      { key: 'cash', kind: 'number', min: 0, optional: true, placeholder: 120000 },
+    ],
+    outputs: [
+      { key: 'operatingMargin', format: 'percent', primary: true },
+      { key: 'grossMargin', format: 'percent' },
+      { key: 'operatingProfit', format: 'currency' },
+      { key: 'revenueGrowth', format: 'percent' },
+      { key: 'cac', format: 'currency' },
+      { key: 'churnRate', format: 'percent' },
+      { key: 'monthlyBurn', format: 'currency' },
+      { key: 'runwayMonths', format: 'number' },
+    ],
+    compute: (v) => {
+      const R = n(v.revenue), C = n(v.cogs), O = n(v.operatingExpenses)
+      const out: ToolResult = {
+        operatingMargin: null, grossMargin: null, operatingProfit: null, revenueGrowth: null,
+        cac: null, churnRate: null, monthlyBurn: null, runwayMonths: null,
+      }
+      if (R === undefined || C === undefined || O === undefined) return out
+      const P = n(v.previousRevenue), S = n(v.salesMarketingSpend), N = n(v.newCustomers)
+      const start = n(v.customersStart), lost = n(v.customersLost), cash = n(v.cash)
+      const op = R - C - O
+      const burn = op < 0 ? -op : 0
+      out.operatingProfit = round(op)
+      out.operatingMargin = pct(div(op, R))
+      out.grossMargin = pct(div(R - C, R))
+      out.revenueGrowth = P === undefined ? null : pct(div(R - P, P))
+      out.cac = S === undefined ? null : round(div(S, N))
+      out.churnRate = lost === undefined ? null : pct(div(lost, start))
+      out.monthlyBurn = round(burn)
+      out.runwayMonths = cash === undefined || burn === 0 ? null : round(cash / burn, 1)
+      return out
     },
     faqs: 3,
   },
@@ -941,6 +1133,114 @@ const AUTHORED_TOOLS: ToolDef[] = [
       }
     },
     faqs: 4,
+  },
+  {
+    // Forecast accuracy from pairs of (actual, forecast), pasted as two
+    // spreadsheet columns: the series box reads row by row, so the numbers
+    // arrive alternating, actual then forecast. One box rather than two
+    // keeps the generic Calculator — and a pasted two-column range is
+    // already in that order.
+    //   MAPE = mean |forecast − actual| ÷ |actual|
+    //   Bias (mean percentage error) = mean (forecast − actual) ÷ |actual|,
+    //     positive when the forecast ran high.
+    //   MAE = mean |forecast − actual|, over every period.
+    // A period whose actual is 0 has no percentage error and is left out
+    // of MAPE and bias, never divided by; it still counts for MAE. Dividing
+    // by |actual| keeps the sign of the bias meaning "too high" even when
+    // the actual is negative.
+    id: 'forecast-accuracy',
+    slugs: { en: 'forecast-accuracy-calculator', it: 'calcolo-accuratezza-previsioni' },
+    category: 'data',
+    series: true,
+    inputs: [],
+    outputs: [
+      { key: 'mape', format: 'percent', primary: true },
+      { key: 'bias', format: 'percent' },
+      { key: 'mae', format: 'number' },
+      { key: 'periods', format: 'integer' },
+    ],
+    compute: (v) => {
+      const empty = { mape: null, bias: null, mae: null, periods: null }
+      // On the page the paste arrives line by line (`seriesRows`, unreadable tokens kept as NaN): with more than
+      // one line, every line is one period and must hold exactly two numbers, or nothing is answered; a single
+      // line is read as consecutive pairs. The API sends only the flat `series`, read as consecutive pairs.
+      const rows = (v as { seriesRows?: number[][] }).seriesRows
+      let xs: number[]
+      if (Array.isArray(rows) && rows.length > 0) {
+        if (rows.length > 1 && rows.some((row) => row.length !== 2)) return empty
+        xs = rows.flat()
+      } else {
+        const raw = (v as { series?: number[] }).series
+        xs = Array.isArray(raw) ? raw : []
+      }
+      if (xs.length === 0 || xs.length % 2 !== 0 || xs.some((x) => !Number.isFinite(x))) return empty
+      let absSum = 0, absPct = 0, signedPct = 0, withPct = 0
+      const periods = xs.length / 2
+      for (let i = 0; i < xs.length; i += 2) {
+        const actual = xs[i], forecast = xs[i + 1]
+        const err = forecast - actual
+        absSum += Math.abs(err)
+        if (actual !== 0) {
+          absPct += Math.abs(err) / Math.abs(actual)
+          signedPct += err / Math.abs(actual)
+          withPct++
+        }
+      }
+      return {
+        mape: withPct > 0 ? pct(absPct / withPct) : null,
+        bias: withPct > 0 ? pct(signedPct / withPct) : null,
+        mae: round(absSum / periods, 4),
+        periods,
+      }
+    },
+    faqs: 3,
+  },
+  {
+    id: 'anomaly-detection',
+    slugs: { en: 'anomaly-detection', it: 'rilevamento-anomalie' },
+    category: 'data',
+    series: true,
+    inputs: [
+      { key: 'threshold', kind: 'number', min: 0, optional: true, placeholder: 3.5 },
+    ],
+    outputs: [
+      { key: 'count', format: 'integer', primary: true },
+      { key: 'share', format: 'percent' },
+      { key: 'median', format: 'number' },
+      { key: 'mad', format: 'number' },
+    ],
+    compute: (values) => {
+      const empty = { count: null, share: null, median: null, mad: null }
+      const raw = (values as { series?: number[] }).series
+      const threshold = values.threshold === undefined ? 3.5 : n(values.threshold)
+      if (!Array.isArray(raw) || raw.length === 0 || raw.some((value) => !Number.isFinite(value)) ||
+        threshold === undefined || threshold <= 0) return empty
+
+      const sorted = [...raw].sort((left, right) => left - right)
+      const middle = Math.floor(sorted.length / 2)
+      const median = sorted.length % 2 === 1
+        ? sorted[middle]
+        : sorted[middle - 1] / 2 + sorted[middle] / 2
+      const deviations = sorted.map((value) => Math.abs(value - median))
+      if (deviations.some((value) => !Number.isFinite(value))) return empty
+      deviations.sort((left, right) => left - right)
+      const mad = deviations.length % 2 === 1
+        ? deviations[middle]
+        : deviations[middle - 1] / 2 + deviations[middle] / 2
+      let flagged = 0
+      for (const value of raw) {
+        const deviation = Math.abs(value - median)
+        const z = mad === 0 ? (deviation === 0 ? 0 : Number.POSITIVE_INFINITY) : deviation / mad / 1.4826
+        if (z > threshold) flagged++
+      }
+      return {
+        count: flagged,
+        share: pct(flagged / raw.length),
+        median: round(median, 4),
+        mad: round(mad, 4),
+      }
+    },
+    faqs: 3,
   },
   {
     // CEE balance sheet → riclassificato finanziario. Not a judgement
@@ -1154,6 +1454,208 @@ const AUTHORED_TOOLS: ToolDef[] = [
       if (C === undefined || K === undefined || R === undefined) return { runwayMonths: null, netBurn: null }
       const burn = K - R
       return { netBurn: round(burn), runwayMonths: burn > 0 ? round(C / burn, 1) : null }
+    },
+    faqs: 3,
+  },
+  {
+    // Cash flow forecast, month by month:
+    //   in_m = cash in × (1 + g)^(m−1), balance_m = balance_{m−1} + in_m − cash out.
+    // Plain monthly compounding of CASH IN only; cash out stays flat,
+    // because a tool that grows both at once hides which one moved the
+    // balance. Lowest balance and the first negative month are read off
+    // the month-end balances — the opening figure is where you start, not
+    // a projection. Capped at 24 months: compounding a guessed growth rate
+    // further than two years stops being a forecast. A growth rate below
+    // −100% would make cash in negative, which is not a rate but an error.
+    id: 'cash-flow-forecast',
+    slugs: { en: 'cash-flow-forecast-calculator', it: 'calcolo-previsione-flussi-di-cassa' },
+    category: 'finance',
+    inputs: [
+      { key: 'openingBalance', kind: 'number', placeholder: 50000 },
+      { key: 'cashIn', kind: 'number', min: 0, placeholder: 40000 },
+      { key: 'cashOut', kind: 'number', min: 0, placeholder: 45000 },
+      { key: 'growthRate', kind: 'percent', optional: true, placeholder: 2 },
+      { key: 'months', kind: 'integer', min: 1, placeholder: 12 },
+    ],
+    outputs: [
+      { key: 'closingBalance', format: 'currency', primary: true },
+      { key: 'netMonth1', format: 'currency' },
+      { key: 'lowestBalance', format: 'currency' },
+      { key: 'firstNegativeMonth', format: 'integer' },
+    ],
+    compute: ({ openingBalance, cashIn, cashOut, growthRate, months }) => {
+      const empty = { closingBalance: null, netMonth1: null, lowestBalance: null, firstNegativeMonth: null }
+      const B = n(openingBalance), I = n(cashIn), O = n(cashOut), M = n(months)
+      const G = n(growthRate) ?? 0
+      if (B === undefined || I === undefined || O === undefined || M === undefined) return empty
+      if (!Number.isInteger(M) || M < 1 || M > 24 || G < -100) return empty
+      let balance = B
+      let lowest = Number.POSITIVE_INFINITY
+      let firstNegative: number | null = null
+      for (let m = 1; m <= M; m++) {
+        balance += I * (1 + G / 100) ** (m - 1) - O
+        if (balance < lowest) lowest = balance
+        if (firstNegative === null && balance < 0) firstNegative = m
+      }
+      return {
+        closingBalance: round(balance),
+        netMonth1: round(I - O),
+        lowestBalance: round(lowest),
+        firstNegativeMonth: firstNegative,
+      }
+    },
+    faqs: 3,
+  },
+  {
+    // Profit = revenue − costs, three times: base, then base with the
+    // best-case and worst-case percentage changes applied to each.
+    // Spread = best − worst, the width of the range a plan has to survive.
+    // The worst case is the headline because it is the one a plan has to
+    // be able to live with. A change below −100% would make revenue or
+    // costs negative, which is not a scenario but a typo.
+    id: 'scenario-analysis',
+    slugs: { en: 'scenario-analysis-calculator', it: 'calcolo-analisi-di-scenario' },
+    category: 'finance',
+    inputs: [
+      { key: 'baseRevenue', kind: 'number', min: 0, placeholder: 500000 },
+      { key: 'baseCosts', kind: 'number', min: 0, placeholder: 420000 },
+      { key: 'bestRevenueChange', kind: 'percent', placeholder: 10 },
+      { key: 'bestCostChange', kind: 'percent', placeholder: -3 },
+      { key: 'worstRevenueChange', kind: 'percent', placeholder: -15 },
+      { key: 'worstCostChange', kind: 'percent', placeholder: 5 },
+    ],
+    outputs: [
+      { key: 'worstProfit', format: 'currency', primary: true },
+      { key: 'baseProfit', format: 'currency' },
+      { key: 'bestProfit', format: 'currency' },
+      { key: 'spread', format: 'currency' },
+    ],
+    compute: (v) => {
+      const empty = { baseProfit: null, bestProfit: null, worstProfit: null, spread: null }
+      const R = n(v.baseRevenue), C = n(v.baseCosts)
+      const changes = [v.bestRevenueChange, v.bestCostChange, v.worstRevenueChange, v.worstCostChange].map(n)
+      if (R === undefined || C === undefined || changes.some((x) => x === undefined || x < -100)) return empty
+      const [br, bc, wr, wc] = changes as number[]
+      const profit = (r: number, c: number) => R * (1 + r / 100) - C * (1 + c / 100)
+      const best = profit(br, bc)
+      const worst = profit(wr, wc)
+      return {
+        baseProfit: round(R - C),
+        bestProfit: round(best),
+        worstProfit: round(worst),
+        spread: round(best - worst),
+      }
+    },
+    faqs: 3,
+  },
+  {
+    // Cash conversion cycle, in days, from balance-sheet averages:
+    //   DSO = average receivables ÷ revenue × days in period
+    //   DIO = average inventory ÷ COGS × days in period
+    //   DPO = average payables ÷ COGS × days in period
+    //   CCC = DIO + DSO − DPO
+    // DPO is taken over COGS, the textbook convention when purchases are
+    // not reported separately; the copy says so. Each component stands on
+    // its own inputs, so a zero revenue blanks DSO without hiding DIO, and
+    // the cycle itself needs all three. It is summed from the unrounded
+    // components and may be negative: suppliers financing the cycle is an
+    // answer, not an error.
+    id: 'cash-conversion-cycle',
+    slugs: { en: 'cash-conversion-cycle-calculator', it: 'calcolo-ciclo-conversione-cassa' },
+    category: 'finance',
+    inputs: [
+      { key: 'revenue', kind: 'number', min: 0, placeholder: 1200000 },
+      { key: 'cogs', kind: 'number', min: 0, placeholder: 720000 },
+      { key: 'averageReceivables', kind: 'number', min: 0, placeholder: 150000 },
+      { key: 'averageInventory', kind: 'number', min: 0, placeholder: 120000 },
+      { key: 'averagePayables', kind: 'number', min: 0, placeholder: 90000 },
+      { key: 'periodDays', kind: 'integer', min: 1, placeholder: 365 },
+    ],
+    outputs: [
+      { key: 'ccc', format: 'days', primary: true },
+      { key: 'dso', format: 'days' },
+      { key: 'dio', format: 'days' },
+      { key: 'dpo', format: 'days' },
+    ],
+    compute: (v) => {
+      const empty = { ccc: null, dso: null, dio: null, dpo: null }
+      const P = n(v.periodDays)
+      if (P === undefined || P < 1) return empty
+      const days = (balance: number | undefined, flow: number | undefined): number | null => {
+        const B = n(balance), F = n(flow)
+        if (B === undefined || F === undefined || B < 0 || F <= 0) return null
+        return (B / F) * P
+      }
+      const dso = days(v.averageReceivables, v.revenue)
+      const dio = days(v.averageInventory, v.cogs)
+      const dpo = days(v.averagePayables, v.cogs)
+      return {
+        ccc: dso !== null && dio !== null && dpo !== null ? round(dio + dso - dpo, 1) : null,
+        dso: round(dso, 1),
+        dio: round(dio, 1),
+        dpo: round(dpo, 1),
+      }
+    },
+    faqs: 3,
+  },
+  {
+    // Weighted pipeline = Σ value in stage × that stage's win probability.
+    // Five stages, each a pair of fields (the open deal value sitting in
+    // the stage and its probability), because the probability belongs to
+    // the stage, not the deal: summing a stage's deals first and weighting
+    // once gives the same total as weighting each deal. A stage left blank
+    // is not in the pipeline. A stage with a value but no probability, or
+    // a probability outside 0–100%, blanks every result rather than
+    // dropping that stage, because a total that silently leaves a stage
+    // out understates the forecast. Blended probability = weighted ÷
+    // unweighted, the pipeline's overall conversion rate.
+    id: 'weighted-pipeline-forecast',
+    slugs: { en: 'weighted-pipeline-forecast-calculator', it: 'previsione-pipeline-ponderata' },
+    category: 'sales',
+    inputs: [
+      { key: 'qualifiedValue', kind: 'number', min: 0, optional: true, placeholder: 200000 },
+      { key: 'qualifiedProbability', kind: 'percent', min: 0, optional: true, placeholder: 10 },
+      { key: 'discoveryValue', kind: 'number', min: 0, optional: true, placeholder: 150000 },
+      { key: 'discoveryProbability', kind: 'percent', min: 0, optional: true, placeholder: 25 },
+      { key: 'proposalValue', kind: 'number', min: 0, optional: true, placeholder: 120000 },
+      { key: 'proposalProbability', kind: 'percent', min: 0, optional: true, placeholder: 50 },
+      { key: 'negotiationValue', kind: 'number', min: 0, optional: true, placeholder: 80000 },
+      { key: 'negotiationProbability', kind: 'percent', min: 0, optional: true, placeholder: 75 },
+      { key: 'commitValue', kind: 'number', min: 0, optional: true, placeholder: 40000 },
+      { key: 'commitProbability', kind: 'percent', min: 0, optional: true, placeholder: 90 },
+    ],
+    outputs: [
+      { key: 'weightedTotal', format: 'currency', primary: true },
+      { key: 'pipelineTotal', format: 'currency' },
+      { key: 'blendedProbability', format: 'percent' },
+      { key: 'qualifiedWeighted', format: 'currency' },
+      { key: 'discoveryWeighted', format: 'currency' },
+      { key: 'proposalWeighted', format: 'currency' },
+      { key: 'negotiationWeighted', format: 'currency' },
+      { key: 'commitWeighted', format: 'currency' },
+    ],
+    compute: (v) => {
+      const stages = ['qualified', 'discovery', 'proposal', 'negotiation', 'commit'] as const
+      const empty: ToolResult = { weightedTotal: null, pipelineTotal: null, blendedProbability: null }
+      for (const s of stages) empty[`${s}Weighted`] = null
+      const out: ToolResult = { ...empty }
+      let weighted = 0, pipeline = 0, used = 0
+      for (const s of stages) {
+        const value = n(v[`${s}Value`])
+        if (value === undefined) continue
+        const p = n(v[`${s}Probability`])
+        if (value < 0 || p === undefined || p < 0 || p > 100) return { ...empty }
+        const w = value * (p / 100)
+        out[`${s}Weighted`] = round(w)
+        weighted += w
+        pipeline += value
+        used++
+      }
+      if (used === 0) return { ...empty }
+      out.weightedTotal = round(weighted)
+      out.pipelineTotal = round(pipeline)
+      out.blendedProbability = pct(div(weighted, pipeline))
+      return out
     },
     faqs: 3,
   },
@@ -1502,11 +2004,11 @@ const AUTHORED_TOOLS: ToolDef[] = [
   },
   /* ── model-backed (custom: 'llm') ───────────────────────────────
    *
-   * The nine that genuinely need a model. Their fields, prompts and
+   * The ten that genuinely need a model. Their fields, prompts and
    * section lists live in `lib/tools/llm/specs.ts`, not here — this
    * registry owns what every tool has in common (slug, category, copy
    * keys, CMS override) and nothing else. `inputs` and `outputs` are
-   * EMPTY for all nine on purpose: they take prose and return prose, so
+   * EMPTY for all ten on purpose: they take prose and return prose, so
    * there is no numeric field to declare and no figure to format, and
    * `extraKeys` carries their copy instead.
    */
@@ -1546,6 +2048,20 @@ const AUTHORED_TOOLS: ToolDef[] = [
     extraKeys: [
       'inputs.table', 'inputs.context',
       'sections.shape', 'sections.concentration', 'sections.levers', 'sections.missing',
+      'placeholder',
+    ],
+    inputs: [],
+    outputs: [],
+    faqs: 3,
+  },
+  {
+    id: 'csv-data-analyzer',
+    slugs: { en: 'csv-data-analyzer', it: 'analizzatore-dati-csv' },
+    category: 'data',
+    custom: 'llm',
+    extraKeys: [
+      'inputs.table', 'inputs.context',
+      'sections.columns', 'sections.patterns', 'sections.questions',
       'placeholder',
     ],
     inputs: [],
